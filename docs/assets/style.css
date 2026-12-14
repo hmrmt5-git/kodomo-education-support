@@ -22,11 +22,3 @@
 .school-region{margin-top:1.75rem;border-top:2px solid var(--line);padding-top:1.25rem}.school-region h4{font-size:1.2rem;color:var(--ink);margin:0 0 1rem}.school-course h5{font-size:1rem;color:var(--blue);margin:1.25rem 0 .5rem;font-weight:700}.school-region .source-list{margin:0}.school-course{min-width:0}
 
 .center-social{margin:28px 0;padding:24px;background:var(--sky);border-radius:12px}.center-social h2{font-size:1.35rem;margin-top:0}.center-social .social-account{font-size:.9375rem;color:var(--muted);margin:12px 0 0;overflow-wrap:anywhere}
-
-
-.unsure{background:white;border-left:5px solid #2e6b4f;border-radius:12px;padding:1rem;margin-top:1.25rem;font-size:1rem;line-height:1.65}
-.unsure p{font-size:1rem;margin:.4rem 0}.unsure a{display:inline-block;margin:.35rem .5rem .35rem 0}
-.helpbar{text-align:right}.urgent{display:inline-block;padding:10px 3px;color:#853528;font-weight:bold;text-decoration:underline}
-[data-school-region][hidden],.support-item[hidden]{display:none!important}
-:focus-visible{outline:3px solid #784508;outline-offset:3px;box-shadow:0 0 0 3px white}
-#nav-current{scroll-margin:100px}
