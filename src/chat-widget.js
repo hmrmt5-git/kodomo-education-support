@@ -69,9 +69,10 @@ q=q.trim().slice(0,300);if(!q)return;
 msg(escape(q),"user");
 if(q==="緊急相談"||/死にたい|自殺|消えたい|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|DV|性被害|殺すと言われた/i.test(q)){urgent();return}
 const regionKey=Object.keys(area).find(k=>k!=="other"&&q.includes(area[k][0].replace("県","").replace("都","")));
-const wantsResources=/近くの(相談|学校|施設)|地域(の|から|別).*(相談|施設|窓口|学校)|(?:施設|学校|窓口|フリースクール|通信制高校).*(探し|一覧|紹介|知りたい)|(?:探し|一覧|紹介).*(施設|学校|窓口)/.test(q);
-if((regionKey&&(wantsResources||q.replace(/[^\p{L}]/gu,"").length<=4))){showRegion(regionKey);return}
-if(wantsResources){regions();return}
+const exactFaq=faq.some(row=>row[2]===q || row[5]===q);
+const wantsResources=/近くの(相談|学校|施設)|地域(の|から|別).*(相談|施設|窓口|学校)|(?:施設|学校|高校|窓口|相談先|フリースクール|通信制高校).*(探し|探して|一覧|紹介|知りたい)|(?:探し|一覧|紹介).*(施設|学校|窓口)/.test(q);
+if(!exactFaq&&regionKey&&(wantsResources||q.replace(/[^\p{L}]/gu,"").length<=4)){showRegion(regionKey);return}
+if(!exactFaq&&wantsResources){regions();return}
 turns++;
 const normalized=x=>String(x||"").toLowerCase().replace(/[！!？?。、，,・\s「」（）()]/g,"");
 const inputText=normalized(q),tokens=q.toLowerCase().split(/[\s、。？！?,!・]+/).filter(x=>x.length>=2);
