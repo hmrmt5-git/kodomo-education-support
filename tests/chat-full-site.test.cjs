@@ -129,5 +129,20 @@ async function support(page){
     await a.context.close();await b.context.close();
    }
   }
+  // On localhost only, exercise all 500 operator-authorized provisional responses
+  // on the real homepage without ever changing public source HTML or deployment.
+  const pilotContext=await browser.newContext({viewport:{width:1440,height:900}});
+  const pilotPage=await pilotContext.newPage();
+  await pilotPage.addInitScript({content:fs.readFileSync('review/qa-pilot-500.js','utf8')+'\nwindow.KOK_ENABLE_LOCAL_PILOT=true;'});
+  await pilotPage.goto(base,{waitUntil:'load'});
+  await pilotPage.locator('#kok-launch').waitFor();
+  await pilotPage.locator('#kok-launch').click();
+  await pilotPage.locator('#kok-panel form input').fill('教育費や医療費の負担が重く、利用できる公的な支援制度があれば知りたいです。');
+  await pilotPage.locator('#kok-panel form button').click();
+  await pilotPage.getByText('試験用の参考回答（専門家監修前）',{exact:false}).waitFor();
+  assert.equal(await pilotPage.evaluate(()=>Object.keys(window.KOK_QA_PILOT).length),500);
+  await pilotPage.screenshot({path:path.join(ARTIFACTS,'desktop-real-home-500-pilot.png')});
+  console.log('PASS localhost real homepage displays operator-authorized 500-item provisional answers');
+  await pilotContext.close();
  }finally{await browser.close();await new Promise(r=>s.close(r));}
 })().catch(err=>{console.error(err);process.exit(1)});
