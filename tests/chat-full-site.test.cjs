@@ -53,7 +53,7 @@ async function prepare(browser,base,route,mobile,withWidget){
  page.on('pageerror',e=>errors.push(e.message));
  if(!withWidget)await page.route('**/assets/chat-widget.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:''}));
  await page.goto(base+route,{waitUntil:'load'});
- await page.locator('#page-title').waitFor({state:'visible',timeout:10000});
+ await page.locator('#main').waitFor({state:'visible',timeout:10000});
  if(withWidget)await page.locator('#kok-launch').waitFor({state:'visible',timeout:10000});
  else await page.waitForTimeout(200);
  return {page,context,errors};
