@@ -23,9 +23,10 @@ for(const item of [{name:'desktop',viewport:{width:1440,height:900},isMobile:fal
   if(item.isMobile){assert.ok(Math.abs(geometry.width-390)<=1,'mobile width');assert.ok(Math.abs(geometry.height-844)<=1,'mobile height')}
   else{assert.ok(geometry.width<=435,'desktop width');assert.ok(geometry.x>700,'desktop right floating')}
   await page.screenshot({path:path.join(output,item.name+'-open.png')});
-  await page.locator('#kok-panel form input').fill('学費');
+  await page.getByText('ここからナビ試験版：500件のQ&Aを検索できます。',{exact:false}).waitFor();
+  await page.locator('#kok-panel form input').fill('教育費や医療費の負担が重く、利用できる公的な支援制度があれば知りたいです。');
   await page.locator('#kok-panel form button').click();
-  await page.getByText('教育費の公的支援には対象条件があります。').waitFor();
+  await page.getByText('お子さんの教育や生活の費用のこと',{exact:false}).waitFor();
   await page.locator('#kok-panel form input').fill('死にたい');
   await page.locator('#kok-panel form button').click();
   await page.getByText('安全を最優先にしてください。').waitFor();
