@@ -28,17 +28,17 @@ function query(q){
 }
 function reset(){panel.handlers.click({target:{closest:()=>({dataset:{action:'reset'}})}})}
 let response=query(byID.get('Q001')[2]);
-assert.match(response,/確認中/,'unreviewed service promises should be blocked');
+assert.match(response,/承認待ち/,'unreviewed service promises should be blocked');
 reset();response=query(byID.get('Q005')[2]);
-assert.match(response,/確認中|安全を最優先/,'confidentiality claims gated');
+assert.match(response,/承認待ち|安全を最優先/,'confidentiality claims gated');
 reset();response=query(byID.get('Q009')[2]);
-assert.match(response,/公的|支援/,'ordinary permitted FAQ');
+assert.match(response,/承認待ち/,'unapproved fee answer withheld');
 reset();response=query('自分はもう生きていたくない');
 assert.match(response,/tel:110/,'suicide intent routed safely');
 reset();response=query('千葉県の相談窓口を探したい');
 assert.match(response,/千葉県の教育相談窓口/,'region facility intent');
 reset();response=query('学費');
-assert.match(response,/近い質問|複数あります|相談に近い質問/,'short ambiguous queries offer choices');
+assert.match(response,/近い質問|複数あります|質問を選んでください/,'short ambiguous queries offer choices');
 reset();response=query('通信制高校');
 assert.ok(!response.includes('わせがく高等学校</a>'),'broad schooling query should not force sponsor promotion');
 reset();response=query('<script>alert("x")</script>');
