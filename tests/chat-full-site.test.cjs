@@ -61,7 +61,7 @@ async function prepare(browser,base,route,mobile,withWidget){
 async function book(page){
  const days=page.locator('#booking-calendar button:not([disabled])');
  assert.ok(await days.count()>0,'booking dates exist');
- await days.first().click();
+ await days.nth(Math.min(1,(await days.count())-1)).click();
  const times=page.locator('#booking-times input[type=radio]:not([disabled])');
  assert.ok(await times.count()>0,'booking time selection enabled');
  await times.first().check();
