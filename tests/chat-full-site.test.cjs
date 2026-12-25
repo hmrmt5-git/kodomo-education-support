@@ -105,7 +105,7 @@ async function support(page){
     assert.ok(panel.x>=-1&&panel.y>=-1&&panel.x+panel.width<= (mobile?391:1441),'panel inside viewport '+id);
     if(route===''){
      await b.page.screenshot({path:path.join(ARTIFACTS,id+'-chat-open.png')});
-     await b.page.locator('#kok-panel form input').fill('学費');
+     await b.page.locator('#kok-panel form input').fill('教育費や医療費の負担が重く、利用できる公的な支援制度があれば知りたいです。');
      await b.page.locator('#kok-panel form button').click();
      await b.page.getByText('回答は専門家の承認待ちです。',{exact:false}).waitFor();
     }
