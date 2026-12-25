@@ -22,6 +22,8 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         pathname = unquote(urlsplit(path).path)
+        if pathname == "/review/qa-pilot-500.js":
+            return str(REVIEW / "qa-pilot-500.js")
         if not pathname.startswith(PREFIX):
             return str(DOCS / "__not_found__")
         rel = pathname[len(PREFIX):]
