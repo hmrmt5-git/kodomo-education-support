@@ -48,7 +48,20 @@ assert.ok(source.includes('@media(max-width:600px)')&&source.includes('height:10
 assert.ok(source.includes('position:fixed;right:18px;bottom:86px'),'desktop floating style');
 assert.ok(!/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage)\b/.test(source),'no user data transmission or persistence');
 const app=fs.readFileSync('docs/assets/app.js','utf8');
-assert.ok(app.includes('assets/chat-widget.js?v=pilot20261225'),'global app entry');
+assert.ok(app.includes('assets/chat-widget.js?v=qa500-20261225'),'global app entry');
 assert.equal(fs.readFileSync('src/chat-widget.js','utf8'),source,'src synced');
 assert.equal(fs.readFileSync('dist/assets/chat-widget.js','utf8'),source,'dist synced');
+const dataPath='docs/assets/faq-db-500.js';
+if(fs.existsSync(dataPath)){
+  const qaContext={window:{}};
+  vm.runInNewContext(fs.readFileSync(dataPath,'utf8'),qaContext,{timeout:5000});
+  const data=qaContext.window.KOK_QA_DB;
+  assert.equal(data.length,500,'full database has 500 Q&A');
+  assert.equal(new Set(data.map(r=>r[8])).size,500,'unique FAQ ids');
+  assert.deepEqual(Array.from(data[0]).slice(0,3),['保護者（小学生）','不登校・行き渋り','朝になると子どもが「お腹が痛い」と言って学校に行けません。どう対応すればいいですか？'],'Q001 exact data');
+  assert.equal(data[499][8],'Q500');
+  console.log('PASS: supplied 500-row database and ID checks');
+}else{
+  console.warn('PENDING: docs/assets/faq-db-500.js not uploaded yet; 500-row test skipped');
+}
 console.log('PASS: floating chatbot smoke tests');
