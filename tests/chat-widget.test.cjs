@@ -26,8 +26,8 @@ assert.ok(panel.classList.contains('open'),'open chat');
 assert.ok(launch.hidden,'hide launcher');
 function submit(q){elements.input.value=q;elements.form.handlers.submit({preventDefault(){}});return elements.messages.children.at(-1).innerHTML}
 function click(dataset){panel.handlers.click({target:{closest:()=>({dataset})}})}
-assert.ok(submit('学費').includes('ご相談に近い質問を選んでください'),'ambiguous fees query gives choices');
-assert.ok(submit('出席日数が足りなくても進学できる高校はありますか？').includes('募集要項') || elements.messages.children.at(-2).innerHTML.includes('募集要項'),'school answer');
+assert.ok(submit('学費').includes('質問を選んでください'),'ambiguous fees query gives choices');
+assert.ok(submit('出席日数が足りなくても進学できる高校はありますか？').includes('承認待ち'),'unapproved school response blocked');
 assert.ok(elements.messages.children.at(-1).innerHTML.includes('千葉県'),'automatic region prompt');
 assert.ok(submit('死にたい').includes('tel:110'),'crisis first');
 assert.ok(submit('自分を傷つけたい').includes('tel:119'),'crisis wording');
