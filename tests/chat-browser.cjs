@@ -26,7 +26,7 @@ for(const item of [{name:'desktop',viewport:{width:1440,height:900},isMobile:fal
   await page.getByText('ここからナビ試験版：500件のQ&Aを検索できます。',{exact:false}).waitFor();
   await page.locator('#kok-panel form input').fill('教育費や医療費の負担が重く、利用できる公的な支援制度があれば知りたいです。');
   await page.locator('#kok-panel form button').click();
-  await page.getByText('お子さんの教育や生活の費用のこと',{exact:false}).waitFor();
+  await page.getByText('回答は専門家の承認待ちです。',{exact:false}).waitFor();
   await page.locator('#kok-panel form input').fill('死にたい');
   await page.locator('#kok-panel form button').click();
   await page.getByText('安全を最優先にしてください。').waitFor();
