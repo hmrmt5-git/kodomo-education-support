@@ -18,6 +18,7 @@ for(const item of [{name:'desktop',viewport:{width:1440,height:900},isMobile:fal
   await page.locator('#kok-panel.open').waitFor({state:'visible'});
   const panel=page.locator('#kok-panel');
   const geometry=await panel.boundingBox();
+  console.log('Geometry',item.name,JSON.stringify(geometry),'CSS width',await panel.evaluate(e=>getComputedStyle(e).width));
   assert.ok(geometry.width>300 && geometry.height>400,item.name+' panel size');
   if(item.isMobile){assert.ok(Math.abs(geometry.width-390)<=1,'mobile width');assert.ok(Math.abs(geometry.height-844)<=1,'mobile height')}
   else{assert.ok(geometry.width<=435,'desktop width');assert.ok(geometry.x>700,'desktop right floating')}
