@@ -102,9 +102,9 @@ if(!ranked.length){
  const unverifiedServiceClaims=/(私たち|わたしたち|当センター|相談員|無料相談|無料面談|必ず守|秘密は|お待ちしています|予約できます)/.test(responseText);
  const unsafePromises=qa500Loaded&&(pendingReviewIds.has(a[8])||unverifiedServiceClaims);
  if(unsafePromises){
-  msg('<p><strong>このQ&Aの回答原稿は専門家による確認中です。</strong></p><p>回答原稿には、実際の相談体制・守秘・利用条件などの確認が必要な表現が含まれる可能性があります。確認が終わるまで原文を表示せず、公式の相談案内をご紹介します。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>');
+  msg('<p><small>参照Q&A：'+escape(a[8]||'')+'</small></p><p><strong>このQ&Aの回答原稿は専門家による確認中です。</strong></p><p>回答原稿には、実際の相談体制・守秘・利用条件などの確認が必要な表現が含まれる可能性があります。確認が終わるまで原文を表示せず、公式の相談案内をご紹介します。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>');
  }else{
-  msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p><p><small>※提供された定型原稿で、専門家の校閲前です。原案に記載された相談予約・料金・対応条件は未確認のため表示していません。正確な条件は公式案内をご確認ください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
+  msg('<p><small>参照Q&A：'+escape(a[8]||'')+'</small></p><p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p><p><small>※提供された定型原稿で、専門家の校閲前です。原案に記載された相談予約・料金・対応条件は未確認のため表示していません。正確な条件は公式案内をご確認ください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
  }
 }
 if(turns===2&&!regionShown)regions();
