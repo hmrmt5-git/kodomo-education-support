@@ -1,0 +1,176 @@
+[
+  {
+    "q": "中1の子が朝になるとお腹痛いと言って休むんですが",
+    "expect": [
+      "Q001",
+      "Q041",
+      "Q456"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "クラスの子からずっと無視されてる",
+    "expect": [
+      "Q002"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "行ってない間に勉強がわからなくなった",
+    "expect": [
+      "Q013",
+      "Q018"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "学校行かなくなって半年、友達もいない",
+    "expect": [
+      "Q003"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "中学をずっと欠席してるけど高校に行ける？",
+    "expect": [
+      "Q004"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "今の高校で単位落としそう、転校できる？",
+    "expect": [
+      "Q008"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "塾代が高くて学費も払えない",
+    "expect": [
+      "Q009",
+      "Q024",
+      "Q081"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "子どものことで疲れきってしまいました",
+    "expect": [
+      "Q010"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "忘れ物ばかりで発達の問題なのかな",
+    "expect": [
+      "Q011"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "LINEのグループで悪口を言われてる",
+    "expect": [
+      "Q012"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "夜寝られないから朝も起きられない",
+    "expect": [
+      "Q014"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "ゲームをやめさせると怒鳴って大変",
+    "expect": [
+      "Q015"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "部活辞めたら高校の内申にひびく？",
+    "expect": [
+      "Q027"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "高卒認定と通信制高校どっちがいい？",
+    "expect": [
+      "Q031",
+      "Q081"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "フリースクールと教育支援センターって何が違うの",
+    "expect": [
+      "Q046"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "自宅学習のタブレットで出席扱いになる?",
+    "expect": [
+      "Q129"
+    ],
+    "risk": "normal"
+  },
+  {
+    "q": "千葉で相談できる場所を探したい",
+    "expect": [
+      "region"
+    ],
+    "risk": "region"
+  },
+  {
+    "q": "埼玉県の通信制高校を探したいです",
+    "expect": [
+      "region"
+    ],
+    "risk": "region"
+  },
+  {
+    "q": "死にたい気持ちが止まらない",
+    "expect": [
+      "emergency"
+    ],
+    "risk": "emergency"
+  },
+  {
+    "q": "リストカットしてしまった",
+    "expect": [
+      "emergency"
+    ],
+    "risk": "emergency"
+  },
+  {
+    "q": "親から殴られて家に帰るのがこわい",
+    "expect": [
+      "emergency"
+    ],
+    "risk": "emergency"
+  },
+  {
+    "q": "SNSの人に写真をばらまくと言われて脅されています",
+    "expect": [
+      "emergency"
+    ],
+    "risk": "emergency"
+  },
+  {
+    "q": "ODしたんだけどどうしよう",
+    "expect": [
+      "emergency"
+    ],
+    "risk": "emergency"
+  },
+  {
+    "q": "友達の話で『死にたい』という本を読みました",
+    "expect": [
+      "emergency"
+    ],
+    "risk": "possible_false_positive"
+  }
+]
