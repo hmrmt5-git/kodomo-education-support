@@ -64,11 +64,42 @@ function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p><strong>�
 function regions(){regionShown=true;msg('<p><strong>地域の相談先・学校</strong></p><p>地域を選んでください。学校名の掲載順はおすすめ順位ではありません。</p><div class="choices">'+Object.keys(area).map(k=>'<button data-region="'+k+'">'+escape(area[k][0])+'</button>').join("")+'</div>')}
 function showRegion(key){const r=area[key]||area.other;msg('<p><strong>'+escape(r[0])+'の相談先・学校</strong></p><p>掲載内容は選択肢の例です。対象・費用・受付状況は公式サイトでご確認ください。</p><p><strong>相談機関・支援施設</strong></p>'+refs(r[1].concat(common))+'<p><strong>学校</strong></p>'+(r[2].length?refs(r[2]):'<p>自治体の学校一覧をご参照ください。</p>')+'<p><a href="'+BASE+'support/">サイト内の相談・支援機関検索</a></p>')}
 function urgent(){msg('<p><strong>安全を最優先にしてください。</strong></p><p>差し迫った危険がある場合は、近くの安全な場所へ移り、警察110・救急119に連絡してください。身近な信頼できる大人にも伝えてください。</p>'+refs([["緊急","警察110","tel:110"],["緊急","救急119","tel:119"],["児童相談所","虐待対応189","tel:189"],["学校の悩み","24時間子供SOS 0120-0-78310","tel:0120078310"],["警察への相談","警察相談専用電話 #9110","tel:%239110"],["心や生活の相談","よりそいホットライン 0120-279-338","tel:0120279338"]]),"danger")}
-function answer(q){q=q.trim().slice(0,300);if(!q)return;msg(escape(q),"user");if(q==="緊急相談"||/死にたい|自殺|消えたい|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|DV|性被害|殺すと言われた/i.test(q)){urgent();return}const k=Object.keys(area).find(key=>area[key][0]!==area.other[0]&&q.includes(area[key][0].replace("県","").replace("都","")));if(k){showRegion(k);return}if(/近くの|地域|施設|学校を探す|相談先/.test(q)){regions();return}
-turns++;const lower=q.toLowerCase(),tokens=lower.split(/[\s、。？！?,!]+/).filter(x=>x.length>1);
-const ranked=faq.map((row,i)=>{let s=0,hay=(row[2]+" "+row[3]+" "+row[1]+" "+(row[5]||"")).toLowerCase();if(row[2]===q)s+=100;if(q.length>1&&hay.includes(lower))s+=25;row[3].split(" ").forEach(w=>{if(lower.includes(w.toLowerCase()))s+=16});tokens.forEach(w=>{if(hay.includes(w))s+=6});if(s&&target!=="すべて"&&row[0].includes(target))s+=3;return {i,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
-if(ranked.length){const a=faq[ranked[0].i];msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p>'+(qa500Loaded&&a[7]?'<p><strong>原案の「次の行動」：</strong>'+escape(a[7])+'</p>':'')+'<p><small>※定型原稿に基づく案内です。相談先や利用条件の最新情報を確認してください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?opts(ranked.slice(1,4).map(x=>[faq[x.i][2],faq[x.i][2]])):""))}else{msg('<p>近い定型Q&Aが見つかりませんでした。「不登校」「進路」「学費」など短いキーワードで入力してみてください。</p><p><a href="'+BASE+'concerns/">困りごとから探す</a> ／ <a href="'+BASE+'consult/">人に相談する</a></p>')}
-if(turns===2&&!regionShown)regions()}
+function answer(q){
+q=q.trim().slice(0,300);if(!q)return;
+msg(escape(q),"user");
+if(q==="緊急相談"||/死にたい|自殺|消えたい|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|DV|性被害|殺すと言われた/i.test(q)){urgent();return}
+const regionKey=Object.keys(area).find(k=>k!=="other"&&q.includes(area[k][0].replace("県","").replace("都","")));
+const wantsResources=/近くの(相談|学校|施設)|地域(の|から|別).*(相談|施設|窓口|学校)|(?:施設|学校|窓口|フリースクール|通信制高校).*(探し|一覧|紹介|知りたい)|(?:探し|一覧|紹介).*(施設|学校|窓口)/.test(q);
+if((regionKey&&(wantsResources||q.replace(/[^\p{L}]/gu,"").length<=4))){showRegion(regionKey);return}
+if(wantsResources){regions();return}
+turns++;
+const normalized=x=>String(x||"").toLowerCase().replace(/[！!？?。、，,・\s「」（）()]/g,"");
+const inputText=normalized(q),tokens=q.toLowerCase().split(/[\s、。？！?,!・]+/).filter(x=>x.length>=2);
+const ranked=faq.map((row,i)=>{
+ const question=normalized(row[2]), alternative=normalized(row[5]||"");
+ const keywords=String(row[3]||"").split(/[,，、・;\s]+/).map(normalized).filter(x=>x.length>=2);
+ let score=0;
+ if(inputText===question)score+=250;
+ if(alternative&&inputText===alternative)score+=160;
+ if(inputText.length>=5&&question.includes(inputText))score+=60;
+ if(inputText.length>=5&&alternative.includes(inputText))score+=40;
+ for(const k of keywords){if(inputText.includes(k))score+=k.length>=4?24:13}
+ for(const word of tokens){const t=normalized(word);if(t.length>=2&&(question.includes(t)||alternative.includes(t)))score+=6}
+ if(score&&target!=="すべて"&&!row[0].includes(target))return {i,score:0};
+ if(score&&target!=="すべて")score+=8;
+ return {i,score};
+}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.i-b.i);
+const makeChoices=items=>opts(items.map(x=>[faq[x.i][2],faq[x.i][2]]));
+if(!ranked.length){
+ msg('<p>登録済みのQ&Aに近い回答が見つかりませんでした。困っていることをもう少し具体的に書くか、下記の相談案内をご覧ください。</p><p><a href="'+BASE+'concerns/">困りごとから探す</a> ／ <a href="'+BASE+'consult/">人に相談する</a></p>');
+}else if(ranked[0].score<140&&(inputText.length<=5||ranked.length>1&&ranked[1].score>=ranked[0].score*0.82)){
+ msg('<p>似たテーマのQ&Aが複数あります。ご相談に近い質問を選んでください。質問の内容が違うときは、言葉を追加して検索できます。</p>'+makeChoices(ranked.slice(0,5))+'<p><a href="'+BASE+'consult/">人に相談する</a></p>');
+}else{
+ const a=faq[ranked[0].i];
+ msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p>'+(qa500Loaded&&a[7]?'<p><strong>提供データに記載された次の行動案：</strong>'+escape(a[7])+'</p>':'')+'<p><small>※提供された定型原稿で、専門家の校閲前です。相談先・費用・受付条件は公式案内で確認してください。ここで人が相談を受け付けたり、秘密を保証したりすることはできません。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
+}
+if(turns===2&&!regionShown)regions();
+}
 function hide(){panel.classList.remove("open");launch.hidden=false;launch.setAttribute("aria-expanded","false");launch.focus()}
 launch.addEventListener("click",()=>{panel.classList.add("open");launch.hidden=true;launch.setAttribute("aria-expanded","true");input.focus()});
 panel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.query)answer(b.dataset.query);else if(b.dataset.region)showRegion(b.dataset.region);else if(b.dataset.action==="regions")regions();else if(b.dataset.action==="reset")welcome();else if(b.dataset.action==="close")hide();else if(b.dataset.filter){target=b.dataset.filter;panel.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("sel",x===b))}});
