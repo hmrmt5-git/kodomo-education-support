@@ -1,0 +1,54 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('docs/assets/chat-widget.js','utf8');
+function makeElement(tag){
+ let html='',children=[];
+ const classes=new Set();
+ return {tag,id:'',dataset:{},value:'',hidden:false,handlers:{},children,
+   classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,force)=>force?classes.add(x):classes.delete(x)},
+   set innerHTML(value){html=value;children.length=0},get innerHTML(){return html},
+   appendChild(node){children.push(node)},setAttribute(k,v){this[k]=v},
+   focus(){this.focused=true},addEventListener(k,fn){this.handlers[k]=fn},
+   querySelector(s){return s==='.messages'?elements.messages:s==='input'?elements.input:s==='form'?elements.form:null},
+   querySelectorAll(s){return s==='[data-filter]'?elements.filters:[]}};
+}
+const elements={};
+elements.messages=makeElement('div');elements.input=makeElement('input');elements.form=makeElement('form');
+elements.filters=['すべて','小学生','中学生','高校生','保護者'].map(n=>({...makeElement('button'),dataset:{filter:n}}));
+const document={head:makeElement('head'),body:makeElement('body'),handlers:{},createElement:makeElement,addEventListener(k,f){this.handlers[k]=f}};
+vm.runInNewContext(source,{document,window:{}},{timeout:3000});
+const launch=document.body.children.find(x=>x.id==='kok-launch');
+const panel=document.body.children.find(x=>x.id==='kok-panel');
+assert.ok(launch && panel,'launcher and panel exist');
+assert.equal(elements.messages.children.length,1,'initial welcome');
+launch.handlers.click();
+assert.ok(panel.classList.contains('open'),'open chat');
+assert.ok(launch.hidden,'hide launcher');
+function submit(q){elements.input.value=q;elements.form.handlers.submit({preventDefault(){}});return elements.messages.children.at(-1).innerHTML}
+function click(dataset){panel.handlers.click({target:{closest:()=>({dataset})}})}
+assert.ok(submit('学費').includes('教育費の公的支援'),'fees answer');
+assert.ok(submit('通信制高校').includes('募集要項') || elements.messages.children.at(-2).innerHTML.includes('募集要項'),'school answer');
+assert.ok(elements.messages.children.at(-1).innerHTML.includes('千葉県'),'automatic region prompt');
+assert.ok(submit('死にたい').includes('tel:110'),'crisis first');
+assert.ok(submit('自分を傷つけたい').includes('tel:119'),'crisis wording');
+click({region:'chiba'});
+assert.ok(elements.messages.children.at(-1).innerHTML.includes('千葉県の教育相談窓口'),'Chiba directory');
+click({region:'saitama'});
+assert.ok(elements.messages.children.at(-1).innerHTML.includes('埼玉県総合教育センター'),'Saitama directory');
+submit('<img src=x onerror=alert(1)>');
+assert.ok(elements.messages.children.at(-2).innerHTML.includes('&lt;img'),'user input escaped');
+click({filter:'高校生'});
+assert.ok(elements.filters.find(x=>x.dataset.filter==='高校生').classList.contains('sel'),'target filter');
+click({action:'reset'});
+assert.equal(elements.messages.children.length,1,'reset');
+document.handlers.keydown({key:'Escape'});
+assert.ok(!panel.classList.contains('open'),'escape to close');
+assert.ok(!launch.hidden,'restore launcher');
+assert.ok(source.includes('@media(max-width:600px)')&&source.includes('height:100dvh'),'mobile full viewport style');
+assert.ok(source.includes('position:fixed;right:18px;bottom:86px'),'desktop floating style');
+assert.ok(!/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage)\b/.test(source),'no user data transmission or persistence');
+const app=fs.readFileSync('docs/assets/app.js','utf8');
+assert.ok(app.includes('assets/chat-widget.js?v=pilot20261225'),'global app entry');
+assert.equal(fs.readFileSync('src/chat-widget.js','utf8'),source,'src synced');
+assert.equal(fs.readFileSync('dist/assets/chat-widget.js','utf8'),source,'dist synced');
+console.log('PASS: floating chatbot smoke tests');
