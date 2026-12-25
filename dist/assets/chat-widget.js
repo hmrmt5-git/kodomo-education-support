@@ -5,7 +5,8 @@ const BASE="/kodomo-education-support/";
 // No unreviewed response text is bundled in the public widget.
 const fallbackFaq=[];
 const qa500Loaded=Array.isArray(window.KOK_QA_DB)&&window.KOK_QA_DB.length===500;
-const pilotPreview=!!(window.location?.pathname?.endsWith('/chat-preview.html')&&window.KOK_QA_PILOT&&Object.keys(window.KOK_QA_PILOT).length===500);
+const pilotLocalhost=(window.location?.hostname==='127.0.0.1'||window.location?.hostname==='localhost')&&window.KOK_ENABLE_LOCAL_PILOT===true;
+const pilotPreview=!!((window.location?.pathname?.endsWith('/chat-preview.html')||pilotLocalhost)&&window.KOK_QA_PILOT&&Object.keys(window.KOK_QA_PILOT).length===500);
 
 const faq=qa500Loaded?window.KOK_QA_DB:fallbackFaq;
 const area={
@@ -27,7 +28,7 @@ const list=panel.querySelector(".messages"),input=panel.querySelector("input");l
 function msg(x,kind){const d=document.createElement("div");d.className="bubble"+(kind?" "+kind:"");d.innerHTML=x;list.appendChild(d);list.scrollTop=list.scrollHeight}
 function opts(items){return '<div class="choices">'+items.map(a=>'<button type="button" data-query="'+escape(a[1])+'">'+escape(a[0])+'</button>').join("")+'</div>'}
 function refs(items){return '<div class="refs">'+items.map(a=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(a[2])+'">'+escape(a[0])+'：'+escape(a[1])+'</a>').join("")+'</div>'}
-function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p><strong>ここからナビ試験版：'+faq.length+'件のQ&Aを検索できます。</strong></p>'+(!qa500Loaded?'<p><strong>注意：</strong>500件データがまだ設置されていないため、以前の少数サンプルで動作しています。公開前にデータファイルの追加が必要です。</p>':'<p>登録Q&Aは検索用の試験データです。'+(pilotPreview?'この試験ページに限り、運営者が利用を許可した暫定回答500件を表示します。専門家監修済みではありません。':'専門家の承認を受けていない回答原稿は表示しません。')+'個人に応じた診断や助言ではありません。</p>')+'<p>こんにちは。学校生活・進路・家庭のことなど、気になることを選ぶか、短い言葉で入力してください。</p><p>登録済みのQ&Aを探す試験版です。診断や個別相談はできません。氏名・連絡先・住所などは入力しないでください。</p>'+opts([["不登校・行き渋り","不登校"],["通信制高校・進路","通信制高校"],["学費・公的支援","学費"],["発達の特性","発達特性"],["保護者の疲れ","親 疲れた"],["緊急SOS","緊急相談"]]))}
+function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p><strong>ここからナビ試験版：'+faq.length+'件のQ&Aを検索できます。</strong></p>'+(!qa500Loaded?'<p><strong>注意：</strong>500件データがまだ設置されていないため、以前の少数サンプルで動作しています。公開前にデータファイルの追加が必要です。</p>':'<p>登録Q&Aは検索用の試験データです。'+(pilotPreview?'このローカル試験環境に限り、運営者が試験利用を許可した暫定回答500件を表示します。専門家監修済みではありません。':'専門家の承認を受けていない回答原稿は表示しません。')+'個人に応じた診断や助言ではありません。</p>')+'<p>こんにちは。学校生活・進路・家庭のことなど、気になることを選ぶか、短い言葉で入力してください。</p><p>登録済みのQ&Aを探す試験版です。診断や個別相談はできません。氏名・連絡先・住所などは入力しないでください。</p>'+opts([["不登校・行き渋り","不登校"],["通信制高校・進路","通信制高校"],["学費・公的支援","学費"],["発達の特性","発達特性"],["保護者の疲れ","親 疲れた"],["緊急SOS","緊急相談"]]))}
 function regions(){regionShown=true;msg('<p><strong>地域の相談先・学校</strong></p><p>地域を選んでください。学校名の掲載順はおすすめ順位ではありません。</p><div class="choices">'+Object.keys(area).map(k=>'<button data-region="'+k+'">'+escape(area[k][0])+'</button>').join("")+'</div>')}
 function showRegion(key){const r=area[key]||area.other;msg('<p><strong>'+escape(r[0])+'の相談先・学校</strong></p><p>掲載内容は選択肢の例です。対象・費用・受付状況は公式サイトでご確認ください。</p><p><strong>相談機関・支援施設</strong></p>'+refs(r[1].concat(common))+'<p><strong>学校</strong></p>'+(r[2].length?refs(r[2]):'<p>自治体の学校一覧をご参照ください。</p>')+'<p><a href="'+BASE+'support/">サイト内の相談・支援機関検索</a></p>')}
 function urgent(){msg('<p><strong>安全を最優先にしてください。</strong></p><p>差し迫った危険がある場合は、近くの安全な場所へ移り、警察110・救急119に連絡してください。身近な信頼できる大人にも伝えてください。</p>'+refs([["緊急","警察110","tel:110"],["緊急","救急119","tel:119"],["児童相談所","虐待対応189","tel:189"],["学校の悩み","24時間子供SOS 0120-0-78310","tel:0120078310"],["警察への相談","警察相談専用電話 #9110","tel:%239110"],["心や生活の相談","よりそいホットライン 0120-279-338","tel:0120279338"]]),"danger")}
