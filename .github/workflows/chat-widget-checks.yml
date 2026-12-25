@@ -47,6 +47,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test desktop and mobile browser rendering
         run: node tests/chat-browser.cjs
+      - name: Test chatbot across actual Ver 10.6 pages and existing features
+        run: node tests/chat-full-site.test.cjs
       - name: Upload test screenshots
         if: always()
         uses: actions/upload-artifact@v4
