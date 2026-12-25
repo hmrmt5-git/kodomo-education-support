@@ -19,4 +19,6 @@ for(const id of ids){if(!PHOTOS[id])throw Error('Missing photo assignment: '+id)
 fs.writeFileSync(path.join(root,'page-manifest.json'),JSON.stringify(manifest,null,2));
 fs.writeFileSync(path.join(dist,'404.html'),'<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ページが見つかりません | 子ども教育支援センター</title><link rel="stylesheet" href="/assets/style.css"></head><body><main class="wrap section"><h1>ページが見つかりません</h1><p>URLをご確認いただくか、ホームから必要な情報をお探しください。</p><a class="btn" href="/">ホームへ戻る</a></main></body></html>');
 fs.copyFileSync(path.join(root,'src','chat-widget.js'),path.join(assets,'chat-widget.js'));
+const qaDb=path.join(root,'docs','assets','faq-db-500.js');
+if(fs.existsSync(qaDb))fs.copyFileSync(qaDb,path.join(assets,'faq-db-500.js'));
 console.log('Built '+ids.length+' pages with assigned photos');
