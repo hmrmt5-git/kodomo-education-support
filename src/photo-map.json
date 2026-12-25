@@ -1,11 +1,11 @@
 {
   "home": {
     "asset": "home",
-    "alt": "明るい部屋で、親子が相談員と落ち着いて話しているイメージ"
+    "alt": "明るい相談室にある丸テーブルと椅子のイメージ写真"
   },
   "consult": {
     "asset": "counselor",
-    "alt": "相談員が相手の話を丁寧に聴いているイメージ"
+    "alt": "相談員が生徒や保護者と話しているイメージ写真"
   },
   "ai-guide": {
     "asset": "ai",
@@ -13,7 +13,7 @@
   },
   "concerns": {
     "asset": "concerns",
-    "alt": "机の上でメモを整理し、気になることをまとめるイメージ"
+    "alt": "中学生が窓辺で静かに考えているイメージ写真"
   },
   "school-life": {
     "asset": "school",
@@ -25,23 +25,23 @@
   },
   "reports": {
     "asset": "community",
-    "alt": "地域の人々が学びや交流に参加するワークショップのイメージ"
+    "alt": "教育支援に関する交流の様子を表したイメージ写真。実際の活動記録ではありません"
   },
   "staff": {
     "asset": "counselor",
-    "alt": "相談を受ける大人と、丁寧に話を聴く相談員のイメージ"
+    "alt": "相談員が生徒や保護者と話しているイメージ写真"
   },
   "support": {
     "asset": "support",
-    "alt": "相談窓口で、職員と来訪者が話しているイメージ"
+    "alt": "中学生と保護者が情報を探しているイメージ写真"
   },
   "about": {
     "asset": "center",
-    "alt": "緑を眺められる、明るく落ち着いた相談スペースのイメージ"
+    "alt": "窓から自然光が入る落ち着いた相談室のイメージ写真"
   },
   "booking": {
     "asset": "booking",
-    "alt": "パソコンと手帳を使って相談の予定を確認するイメージ"
+    "alt": "明るい相談スペースにある丸テーブルと椅子のイメージ写真"
   },
   "faq": {
     "asset": "faq",
@@ -73,11 +73,11 @@
   },
   "concerns/friends": {
     "asset": "friends",
-    "alt": "公園のベンチで穏やかに話し合う二人の生徒のイメージ"
+    "alt": "中学生同士が自然に交流しているイメージ写真"
   },
   "concerns/learning": {
     "asset": "learning",
-    "alt": "先生とノートを確認しながら学ぶ生徒のイメージ"
+    "alt": "中学生が学習支援を受けながらノートに取り組むイメージ写真"
   },
   "concerns/senses": {
     "asset": "senses",
@@ -89,11 +89,11 @@
   },
   "concerns/parenting": {
     "asset": "parenting",
-    "alt": "家庭のテーブルで親子が自然に話しているイメージ"
+    "alt": "保護者と中学生が一緒に学びについて考えているイメージ写真"
   },
   "concerns/future": {
     "asset": "future",
-    "alt": "緑のある明るい小道を歩く生徒のイメージ"
+    "alt": "中学生と保護者が進路資料を確認しているイメージ写真"
   },
   "school-life/school": {
     "asset": "school",
@@ -101,7 +101,7 @@
   },
   "school-life/parenting": {
     "asset": "parenting",
-    "alt": "親子が家庭で穏やかに会話するイメージ"
+    "alt": "保護者と中学生が一緒に学びについて考えているイメージ写真"
   },
   "school-life/alternatives": {
     "asset": "school",
@@ -113,11 +113,11 @@
   },
   "school-life/learning": {
     "asset": "learning",
-    "alt": "生徒と先生がノートを確認しながら学習を進めるイメージ"
+    "alt": "中学生が学習支援を受けながらノートに取り組むイメージ写真"
   },
   "school-life/future": {
     "asset": "future",
-    "alt": "明るい緑の小道をゆっくり歩く生徒のイメージ"
+    "alt": "中学生と保護者が進路資料を確認しているイメージ写真"
   },
   "development/asd": {
     "asset": "development",
@@ -129,7 +129,7 @@
   },
   "development/ld": {
     "asset": "learning",
-    "alt": "学び方を一緒に確認する先生と生徒のイメージ。特定の診断を表すものではありません"
+    "alt": "中学生が学習支援を受けながらノートに取り組むイメージ写真"
   },
   "development/senses": {
     "asset": "senses",
@@ -141,7 +141,7 @@
   },
   "reports/fair-2025": {
     "asset": "community",
-    "alt": "地域で学びと交流の機会をつくる活動テーマのイメージ。実際のイベント写真ではありません"
+    "alt": "教育支援に関する交流の様子を表したイメージ写真。実際の活動記録ではありません"
   },
   "reports/forum-2025": {
     "asset": "forum",
@@ -149,6 +149,6 @@
   },
   "sitemap": {
     "asset": "center",
-    "alt": "緑を眺められる、明るく落ち着いた相談スペースのイメージ"
+    "alt": "窓から自然光が入る落ち着いた相談室のイメージ写真"
   }
 }
