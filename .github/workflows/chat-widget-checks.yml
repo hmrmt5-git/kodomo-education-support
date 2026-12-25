@@ -21,6 +21,8 @@ jobs:
           node --check tests/chat-widget.test.cjs
       - name: Test widget controls and emergency guidance
         run: node tests/chat-widget.test.cjs
+      - name: Test 500-record Q&A safety and search quality
+        run: node tests/chat-quality.test.cjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright
