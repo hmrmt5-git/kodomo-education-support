@@ -1,0 +1,60 @@
+name: Floating consultation chatbot checks
+on:
+  pull_request:
+    branches:
+      - release-v10.6
+  workflow_dispatch:
+jobs:
+  chat-smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check docs/assets/chat-widget.js
+          node --check src/chat-widget.js
+          node --check tests/chat-widget.test.cjs
+      - name: Test widget controls and emergency guidance
+        run: node tests/chat-widget.test.cjs
+      - name: Validate human review import and release gate
+        run: |
+          node --check scripts/compile-qa-approvals.cjs
+          node tests/qa-approval-import.test.cjs
+          node scripts/compile-qa-approvals.cjs review/qa-approval-template.csv --check
+      - name: Verify all 500 operator-authorized responses stay PREVIEW-only
+        run: node tests/qa-operator-pilot.test.cjs
+      - name: Test 500-record Q&A safety and search quality
+        run: node tests/chat-quality.test.cjs
+      - name: Test colloquial Japanese Q&A and safety scenarios
+        run: node tests/chat-paraphrase.test.cjs
+      - name: Verify safe static site build
+        run: |
+          node --check build.cjs
+          node build.cjs
+      - name: Verify generated site contains only public FAQ search metadata
+        run: |
+          node -e "const fs=require('fs'),vm=require('vm'),p={window:{}};vm.runInNewContext(fs.readFileSync('dist/assets/faq-db-500.js','utf8'),p);if(p.window.KOK_QA_DB.length!==500||!p.window.KOK_QA_DB.every(r=>r[4]===''&&r[6]===''&&r[7]===''))process.exit(1);"
+      - name: Ensure deployed answers exactly match signed-off review worksheet
+        run: node tests/qa-release-guard.test.cjs
+      - name: Test secure local PC preview server and pilot assets
+        run: python3 tests/local-preview.test.py
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test desktop and mobile browser rendering
+        run: node tests/chat-browser.cjs
+      - name: Test chatbot across actual Ver 10.6 pages and existing features
+        run: node tests/chat-full-site.test.cjs
+      - name: Upload test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatbot-pc-mobile-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore

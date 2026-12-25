@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "approved": {},
+  "notes": "No records are approved. Only an explicitly signed-off Q&A revision may be added with approver, date and approved text. Do not confuse QA authoring with clinical review."
+}
