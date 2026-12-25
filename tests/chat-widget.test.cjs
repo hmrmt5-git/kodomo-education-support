@@ -37,7 +37,7 @@ click({region:'saitama'});
 assert.ok(elements.messages.children.at(-1).innerHTML.includes('埼玉県総合教育センター'),'Saitama directory');
 submit('<img src=x onerror=alert(1)>');
 assert.ok(elements.messages.children.at(-2).innerHTML.includes('&lt;img'),'user input escaped');
-click({filter:'高校生'});
+panel.handlers.click({target:{closest:()=>elements.filters.find(x=>x.dataset.filter==='高校生')}});
 assert.ok(elements.filters.find(x=>x.dataset.filter==='高校生').classList.contains('sel'),'target filter');
 click({action:'reset'});
 assert.equal(elements.messages.children.length,1,'reset');
