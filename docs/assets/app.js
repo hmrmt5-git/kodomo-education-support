@@ -331,7 +331,14 @@ if (typeof document !== 'undefined') {
   kokScript.async = true;
   const qaDataScript = document.createElement('script');
   qaDataScript.src = '/kodomo-education-support/assets/faq-db-500.js?v=qa500-20261225';
-  qaDataScript.onload = () => document.head.appendChild(kokScript);
-  qaDataScript.onerror = () => document.head.appendChild(kokScript);
+  const loadWithApproval = () => {
+    const approvalScript = document.createElement('script');
+    approvalScript.src = '/kodomo-education-support/assets/qa-approval.js?v=review-gate1';
+    approvalScript.onload = () => document.head.appendChild(kokScript);
+    approvalScript.onerror = () => document.head.appendChild(kokScript);
+    document.head.appendChild(approvalScript);
+  };
+  qaDataScript.onload = loadWithApproval;
+  qaDataScript.onerror = loadWithApproval;
   document.head.appendChild(qaDataScript);
 }
