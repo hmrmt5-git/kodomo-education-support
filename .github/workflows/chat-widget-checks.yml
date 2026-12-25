@@ -26,6 +26,8 @@ jobs:
           node --check scripts/compile-qa-approvals.cjs
           node tests/qa-approval-import.test.cjs
           node scripts/compile-qa-approvals.cjs review/qa-approval-template.csv --check
+      - name: Verify all 500 operator-authorized responses stay PREVIEW-only
+        run: node tests/qa-operator-pilot.test.cjs
       - name: Test 500-record Q&A safety and search quality
         run: node tests/chat-quality.test.cjs
       - name: Test colloquial Japanese Q&A and safety scenarios
