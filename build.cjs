@@ -21,6 +21,13 @@ fs.writeFileSync(path.join(dist,'404.html'),'<!DOCTYPE html><html lang="ja"><hea
 fs.copyFileSync(path.join(root,'src','chat-widget.js'),path.join(assets,'chat-widget.js'));
 fs.copyFileSync(path.join(root,'src','qa-approval.js'),path.join(assets,'qa-approval.js'));
 
+// Fail closed if source data accidentally includes unreviewed public answer bodies.
 const qaDb=path.join(root,'docs','assets','faq-db-500.js');
-if(fs.existsSync(qaDb))fs.copyFileSync(qaDb,path.join(assets,'faq-db-500.js'));
+if(!fs.existsSync(qaDb))throw Error('Missing public question-only index');
+const pub={window:{}};
+vm.runInNewContext(fs.readFileSync(qaDb,'utf8'),pub,{timeout:3000});
+const entries=pub.window.KOK_QA_DB;
+if(!Array.isArray(entries)||entries.length!==500||!entries.every(r=>Array.isArray(r)&&r.length===9&&r[4]===''&&r[6]===''&&r[7]===''))
+ throw Error('Blocked build: the public index must contain question metadata only; unreviewed answers, expert claims or action text detected.');
+fs.copyFileSync(qaDb,path.join(assets,'faq-db-500.js'));
 console.log('Built '+ids.length+' pages with assigned photos');
