@@ -37,6 +37,8 @@ jobs:
       - name: Verify generated site contains only public FAQ search metadata
         run: |
           node -e "const fs=require('fs'),vm=require('vm'),p={window:{}};vm.runInNewContext(fs.readFileSync('dist/assets/faq-db-500.js','utf8'),p);if(p.window.KOK_QA_DB.length!==500||!p.window.KOK_QA_DB.every(r=>r[4]===''&&r[6]===''&&r[7]===''))process.exit(1);"
+      - name: Ensure deployed answers exactly match signed-off review worksheet
+        run: node tests/qa-release-guard.test.cjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright
