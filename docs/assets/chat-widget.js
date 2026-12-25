@@ -2,7 +2,7 @@
 "use strict";
 if(window.__kokokaraInstalled)return;window.__kokokaraInstalled=true;
 const BASE="/kodomo-education-support/";
-const faq=[
+const fallbackFaq=[
 ["保護者","不登校・行き渋り","朝になるとお腹が痛いと言って学校に行けません。","不登校 行き渋り 腹痛 朝","体の不調がある場合は医療機関にも相談してください。学校に行きづらい理由を急いで決めつけず、本人の気持ちを聞き、学校や地域の相談先と対応を考えていきましょう。"],
 ["小学生","いじめ","クラスのみんなから無視されて学校が怖いです。","いじめ 無視 学校 怖い 仲間外れ","話してくれてありがとう。信頼できる大人に伝えてください。学校の先生以外にも相談できる窓口があります。"],
 ["中学生","不登校","何か月も学校を休んでいます。将来が心配です。","不登校 ひとりぼっち 孤独 不安","学び方や人とつながる方法は一つではありません。今困っていることから、利用できる支援と選択肢を整理していきましょう。"],
@@ -39,6 +39,8 @@ const faq=[
 ["高校生","発達特性・対人関係","周囲の空気が読めず学校でなじめません。","空気 対人 発達 バイト","周囲に合わせ続けてつらい場合、具体的に困っている場面を整理して学校の相談担当などと環境調整を考えましょう。"],
 ["保護者","子育ての悩み","月曜日だけ学校に行きたくないと言います。","月曜 月曜日 行き渋り","週明けの様子と心身の状態を確認し、負担の原因を決めつけずに学校との連絡や相談を考えましょう。"]
 ];
+const qa500Loaded=Array.isArray(window.KOK_QA_DB)&&window.KOK_QA_DB.length===500;
+const faq=qa500Loaded?window.KOK_QA_DB:fallbackFaq;
 const area={
 chiba:["千葉県",[["公的相談","千葉県の教育相談窓口","https://www.pref.chiba.lg.jp/kyouiku/shidou/soudan/soudan11.html"]],[["通信制高校","わせがく高等学校","https://www.wasegaku.ac.jp/"],["通信制高校","中山学園高等学校","https://nakayama-gakuen.ac.jp/ngh/"],["県立通信制","千葉大宮高等学校","https://cms1.chiba-c.ed.jp/chibaohmiya-h/"],["全日制・通信制","麗澤高等学校","https://www.hs.reitaku.jp/"],["全日制・通信制","敬愛大学八日市場高等学校","https://keiai8.ed.jp/"]]],
 saitama:["埼玉県",[["公的相談","埼玉県総合教育センター","https://www.pref.saitama.lg.jp/soshiki/g2205/index.html"]],[["通信制高校","わせがく夢育高等学校","https://www.yumeiku.wasegaku.ac.jp/"],["通信制高校","国際学院高等学校","https://cr.kgef.ac.jp/"],["県立通信制","大宮中央高等学校","https://ohmiyachuo-h.spec.ed.jp/"],["通信制高校","清和学園高等学校","https://www.sgh.ed.jp/"],["通信制高校","志学会高等学校","https://shigakukai.ed.jp/"]]],
@@ -58,14 +60,14 @@ const list=panel.querySelector(".messages"),input=panel.querySelector("input");l
 function msg(x,kind){const d=document.createElement("div");d.className="bubble"+(kind?" "+kind:"");d.innerHTML=x;list.appendChild(d);list.scrollTop=list.scrollHeight}
 function opts(items){return '<div class="choices">'+items.map(a=>'<button type="button" data-query="'+escape(a[1])+'">'+escape(a[0])+'</button>').join("")+'</div>'}
 function refs(items){return '<div class="refs">'+items.map(a=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(a[2])+'">'+escape(a[0])+'：'+escape(a[1])+'</a>').join("")+'</div>'}
-function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p>こんにちは。学校生活・進路・家庭のことなど、気になることを選ぶか、短い言葉で入力してください。</p><p>登録済みのQ&Aを探す試験版です。診断や個別相談はできません。氏名・連絡先・住所などは入力しないでください。</p>'+opts([["不登校・行き渋り","不登校"],["通信制高校・進路","通信制高校"],["学費・公的支援","学費"],["発達の特性","発達特性"],["保護者の疲れ","親 疲れた"],["緊急SOS","緊急相談"]]))}
+function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p><strong>ここからナビ試験版：'+faq.length+'件のQ&Aを検索できます。</strong></p>'+(!qa500Loaded?'<p><strong>注意：</strong>500件データがまだ設置されていないため、以前の少数サンプルで動作しています。公開前にデータファイルの追加が必要です。</p>':'<p>Q&Aの文章は提供された原文です。内容・相談先は専門家による確認前の試験データであり、個人に応じた診断や助言ではありません。</p>')+'<p>こんにちは。学校生活・進路・家庭のことなど、気になることを選ぶか、短い言葉で入力してください。</p><p>登録済みのQ&Aを探す試験版です。診断や個別相談はできません。氏名・連絡先・住所などは入力しないでください。</p>'+opts([["不登校・行き渋り","不登校"],["通信制高校・進路","通信制高校"],["学費・公的支援","学費"],["発達の特性","発達特性"],["保護者の疲れ","親 疲れた"],["緊急SOS","緊急相談"]]))}
 function regions(){regionShown=true;msg('<p><strong>地域の相談先・学校</strong></p><p>地域を選んでください。学校名の掲載順はおすすめ順位ではありません。</p><div class="choices">'+Object.keys(area).map(k=>'<button data-region="'+k+'">'+escape(area[k][0])+'</button>').join("")+'</div>')}
 function showRegion(key){const r=area[key]||area.other;msg('<p><strong>'+escape(r[0])+'の相談先・学校</strong></p><p>掲載内容は選択肢の例です。対象・費用・受付状況は公式サイトでご確認ください。</p><p><strong>相談機関・支援施設</strong></p>'+refs(r[1].concat(common))+'<p><strong>学校</strong></p>'+(r[2].length?refs(r[2]):'<p>自治体の学校一覧をご参照ください。</p>')+'<p><a href="'+BASE+'support/">サイト内の相談・支援機関検索</a></p>')}
 function urgent(){msg('<p><strong>安全を最優先にしてください。</strong></p><p>差し迫った危険がある場合は、近くの安全な場所へ移り、警察110・救急119に連絡してください。身近な信頼できる大人にも伝えてください。</p>'+refs([["緊急","警察110","tel:110"],["緊急","救急119","tel:119"],["児童相談所","虐待対応189","tel:189"],["学校の悩み","24時間子供SOS 0120-0-78310","tel:0120078310"],["警察への相談","警察相談専用電話 #9110","tel:%239110"],["心や生活の相談","よりそいホットライン 0120-279-338","tel:0120279338"]]),"danger")}
 function answer(q){q=q.trim().slice(0,300);if(!q)return;msg(escape(q),"user");if(q==="緊急相談"||/死にたい|自殺|消えたい|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|DV|性被害|殺すと言われた/i.test(q)){urgent();return}const k=Object.keys(area).find(key=>area[key][0]!==area.other[0]&&q.includes(area[key][0].replace("県","").replace("都","")));if(k){showRegion(k);return}if(/近くの|地域|施設|学校を探す|相談先/.test(q)){regions();return}
 turns++;const lower=q.toLowerCase(),tokens=lower.split(/[\s、。？！?,!]+/).filter(x=>x.length>1);
-const ranked=faq.map((row,i)=>{let s=0,hay=(row[2]+" "+row[3]+" "+row[1]).toLowerCase();if(row[2]===q)s+=100;if(q.length>1&&hay.includes(lower))s+=25;row[3].split(" ").forEach(w=>{if(lower.includes(w.toLowerCase()))s+=16});tokens.forEach(w=>{if(hay.includes(w))s+=6});if(s&&target!=="すべて"&&row[0].includes(target))s+=3;return {i,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
-if(ranked.length){const a=faq[ranked[0].i];msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?opts(ranked.slice(1,4).map(x=>[faq[x.i][2],faq[x.i][2]])):""))}else{msg('<p>近い定型Q&Aが見つかりませんでした。「不登校」「進路」「学費」など短いキーワードで入力してみてください。</p><p><a href="'+BASE+'concerns/">困りごとから探す</a> ／ <a href="'+BASE+'consult/">人に相談する</a></p>')}
+const ranked=faq.map((row,i)=>{let s=0,hay=(row[2]+" "+row[3]+" "+row[1]+" "+(row[5]||"")).toLowerCase();if(row[2]===q)s+=100;if(q.length>1&&hay.includes(lower))s+=25;row[3].split(" ").forEach(w=>{if(lower.includes(w.toLowerCase()))s+=16});tokens.forEach(w=>{if(hay.includes(w))s+=6});if(s&&target!=="すべて"&&row[0].includes(target))s+=3;return {i,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+if(ranked.length){const a=faq[ranked[0].i];msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p>'+(qa500Loaded&&a[7]?'<p><strong>原案の「次の行動」：</strong>'+escape(a[7])+'</p>':'')+'<p><small>※定型原稿に基づく案内です。相談先や利用条件の最新情報を確認してください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?opts(ranked.slice(1,4).map(x=>[faq[x.i][2],faq[x.i][2]])):""))}else{msg('<p>近い定型Q&Aが見つかりませんでした。「不登校」「進路」「学費」など短いキーワードで入力してみてください。</p><p><a href="'+BASE+'concerns/">困りごとから探す</a> ／ <a href="'+BASE+'consult/">人に相談する</a></p>')}
 if(turns===2&&!regionShown)regions()}
 function hide(){panel.classList.remove("open");launch.hidden=false;launch.setAttribute("aria-expanded","false");launch.focus()}
 launch.addEventListener("click",()=>{panel.classList.add("open");launch.hidden=true;launch.setAttribute("aria-expanded","true");input.focus()});
