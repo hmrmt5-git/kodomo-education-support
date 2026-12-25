@@ -43,4 +43,16 @@ reset();response=query('通信制高校');
 assert.ok(!response.includes('わせがく高等学校</a>'),'broad schooling query should not force sponsor promotion');
 reset();response=query('<script>alert("x")</script>');
 assert.ok(nodes.list.children.at(-2).innerHTML.includes('&lt;script'),'HTML escaped');
+let exactTotal=0,exactMatched=0;const mismatches=[];
+const urgentPattern=/死にたい|自殺|消えたい|生きていたくない|命を絶|自分なんかいない方が|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|\\bDV\\b|性被害|殺すと言われた/i;
+for(const row of window.KOK_QA_DB){
+  if(urgentPattern.test(row[2]))continue;
+  reset();
+  const answer=query(row[2]);
+  exactTotal++;
+  if(answer.includes('参照Q&A：'+row[8]))exactMatched++;
+  else mismatches.push(row[8]);
+}
+console.log('Exact Q&A lookup',exactMatched+'/'+exactTotal,'excluded emergency',500-exactTotal,'mismatches',mismatches.slice(0,20));
+assert.ok(exactMatched/exactTotal>=0.95,'At least 95% exact question recovery expected; found '+exactMatched+'/'+exactTotal);
 console.log('PASS quality guard: 500 IDs, sensitive response gating, emergency, region, ambiguity, escaping');
