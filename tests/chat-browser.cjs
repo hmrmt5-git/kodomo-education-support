@@ -23,10 +23,11 @@ for(const item of [{name:'desktop',viewport:{width:1440,height:900},isMobile:fal
   if(item.isMobile){assert.ok(Math.abs(geometry.width-390)<=1,'mobile width');assert.ok(Math.abs(geometry.height-844)<=1,'mobile height')}
   else{assert.ok(geometry.width<=435,'desktop width');assert.ok(geometry.x>700,'desktop right floating')}
   await page.screenshot({path:path.join(output,item.name+'-open.png')});
+  assert.equal(await page.evaluate(()=>Object.keys(window.KOK_QA_PILOT||{}).length),500,'pilot data present only on preview');
   await page.getByText('ここからナビ試験版：500件のQ&Aを検索できます。',{exact:false}).waitFor();
   await page.locator('#kok-panel form input').fill('教育費や医療費の負担が重く、利用できる公的な支援制度があれば知りたいです。');
   await page.locator('#kok-panel form button').click();
-  await page.getByText('回答は専門家の承認待ちです。',{exact:false}).waitFor();
+  await page.getByText('試験用の参考回答（専門家監修前）',{exact:false}).waitFor();
   await page.locator('#kok-panel form input').fill('死にたい');
   await page.locator('#kok-panel form button').click();
   await page.getByText('安全を最優先にしてください。').waitFor();
