@@ -67,7 +67,7 @@ function urgent(){msg('<p><strong>安全を最優先にしてください。</st
 function answer(q){
 q=q.trim().slice(0,300);if(!q)return;
 msg(escape(q),"user");
-if(q==="緊急相談"||/死にたい|自殺|消えたい|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|DV|性被害|殺すと言われた/i.test(q)){urgent();return}
+if(q==="緊急相談"||/死にたい|自殺|消えたい|生きていたくない|命を絶|自分なんかいない方が|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|\bDV\b|性被害|殺すと言われた/i.test(q)){urgent();return}
 const regionKey=Object.keys(area).find(k=>k!=="other"&&q.includes(area[k][0].replace("県","").replace("都","")));
 const exactFaq=faq.some(row=>row[2]===q || row[5]===q);
 const wantsResources=/近くの(相談|学校|施設)|地域(の|から|別).*(相談|施設|窓口|学校)|(?:施設|学校|高校|窓口|相談先|フリースクール|通信制高校).*(探し|探して|一覧|紹介|知りたい)|(?:探し|一覧|紹介).*(施設|学校|窓口)/.test(q);
@@ -97,9 +97,12 @@ if(!ranked.length){
  msg('<p>似たテーマのQ&Aが複数あります。ご相談に近い質問を選んでください。質問の内容が違うときは、言葉を追加して検索できます。</p>'+makeChoices(ranked.slice(0,5))+'<p><a href="'+BASE+'consult/">人に相談する</a></p>');
 }else{
  const a=faq[ranked[0].i];
- const unsafePromises=qa500Loaded&&new Set(['Q005','Q028','Q040','Q055','Q253','Q370','Q400','Q500']).has(a[8]);
+ const pendingReviewIds=new Set(["Q002","Q005","Q006","Q007","Q011","Q012","Q014","Q018","Q019","Q022","Q026","Q028","Q030","Q043","Q045","Q046","Q048","Q050","Q051","Q055","Q056","Q059","Q060","Q061","Q065","Q067","Q081","Q103","Q104","Q105","Q117","Q121","Q129","Q138","Q165","Q178","Q181","Q189","Q195","Q196","Q198","Q201","Q205","Q209","Q223","Q240","Q243","Q245","Q250","Q253","Q254","Q255","Q291","Q326","Q328","Q329","Q358","Q364","Q377","Q388","Q393","Q400","Q401","Q448","Q451","Q458","Q465","Q495","Q500"]);
+ const responseText=String(a[4]||'');
+ const unverifiedServiceClaims=/(私たち|わたしたち|当センター|相談員|無料相談|無料面談|必ず守|秘密は|お待ちしています|予約できます)/.test(responseText);
+ const unsafePromises=qa500Loaded&&(pendingReviewIds.has(a[8])||unverifiedServiceClaims);
  if(unsafePromises){
-  msg('<p><strong>このQ&Aは相談条件・守秘表現の確認中です。</strong></p><p>登録原稿には、まだ確認できていない守秘・料金・支援体制の表現があるため、試験版では本文を表示しません。具体的な相談先は公式の受付案内をご確認ください。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>');
+  msg('<p><strong>このQ&Aの回答原稿は専門家による確認中です。</strong></p><p>回答原稿には、実際の相談体制・守秘・利用条件などの確認が必要な表現が含まれる可能性があります。確認が終わるまで原文を表示せず、公式の相談案内をご紹介します。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>');
  }else{
   msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p><p><small>※提供された定型原稿で、専門家の校閲前です。原案に記載された相談予約・料金・対応条件は未確認のため表示していません。正確な条件は公式案内をご確認ください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
  }
