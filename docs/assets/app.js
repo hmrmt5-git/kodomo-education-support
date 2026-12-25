@@ -327,7 +327,11 @@ if(typeof document!=='undefined'&&document.getElementById('app')){
 /* Site-wide floating consultation guide (isolated from existing navigation). */
 if (typeof document !== 'undefined') {
   const kokScript = document.createElement('script');
-  kokScript.src = '/kodomo-education-support/assets/chat-widget.js?v=pilot20261225';
+  kokScript.src = '/kodomo-education-support/assets/chat-widget.js?v=qa500-20261225';
   kokScript.async = true;
-  document.head.appendChild(kokScript);
+  const qaDataScript = document.createElement('script');
+  qaDataScript.src = '/kodomo-education-support/assets/faq-db-500.js?v=qa500-20261225';
+  qaDataScript.onload = () => document.head.appendChild(kokScript);
+  qaDataScript.onerror = () => document.head.appendChild(kokScript);
+  document.head.appendChild(qaDataScript);
 }
