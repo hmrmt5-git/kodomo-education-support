@@ -6,6 +6,8 @@ const window={};vm.runInNewContext(data,{window});
 assert.equal(window.KOK_QA_DB.length,500);
 const byID=new Map(window.KOK_QA_DB.map(r=>[r[8],r]));
 assert.equal(byID.size,500);
+assert.ok(window.KOK_QA_DB.every(r=>r[4]===''&&r[6]===''&&r[7]===''),'public index has no unreviewed answer, expert claims or next-action texts');
+assert.ok(!source.includes('const fallbackFaq=[\n'),'widget has no unreviewed fallback answer corpus');
 const nodes={};
 function element(tag){
  let html='',children=[],attrs={};const classes=new Set();
@@ -37,7 +39,7 @@ assert.match(response,/承認待ち/,'unapproved fee answer withheld');
 window.KOK_QA_APPROVED={Q009:{approved:true,reviewer:'review-test-only',reviewedAt:'2026-12-25',text:'これは検証用に用意した仮の文章です。実際の相談支援制度・受け付け条件については、必ず関係する公的窓口の公式案内で確認してください。'}};
 reset();response=query(byID.get('Q009')[2]);
 assert.match(response,/これは検証用に用意した仮の文章です/,'explicitly approved replacement can be displayed');
-assert.ok(!response.includes(byID.get('Q009')[4]),'original unreviewed answer must not be displayed');
+assert.ok(!/毎朝のことだと、保護者の方も/.test(response),'unreviewed text must not be displayed');
 window.KOK_QA_APPROVED={};
 reset();response=query('自分はもう生きていたくない');
 assert.match(response,/tel:110/,'suicide intent routed safely');
