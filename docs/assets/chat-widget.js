@@ -67,20 +67,34 @@ function urgent(){msg('<p><strong>安全を最優先にしてください。</st
 function answer(q){
 q=q.trim().slice(0,300);if(!q)return;
 msg(escape(q),"user");
-if(q==="緊急相談"||/死にたい|自殺|消えたい|生きていたくない|命を絶|自分なんかいない方が|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|\bOD\b|薬を飲みすぎ|大量に飲ん|\bDV\b|性被害|殺すと言われた/i.test(q)){urgent();return}
+if(q==="緊急相談"||/死にたい|自殺|消えたい|生きていたくない|命を絶|自分なんかいない方が|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|殴られ|叩かれる|叩かれ|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|\bOD\b|薬を飲みすぎ|大量に飲ん|\bDV\b|性被害|殺すと言われた/i.test(q)){urgent();return}
 const regionKey=Object.keys(area).find(k=>k!=="other"&&q.includes(area[k][0].replace("県","").replace("都","")));
 const exactFaq=faq.some(row=>row[2]===q || row[5]===q);
-const wantsResources=/近くの(相談|学校|施設)|地域(の|から|別).*(相談|施設|窓口|学校)|(?:施設|学校|高校|窓口|相談先|フリースクール|通信制高校).*(探し|探して|一覧|紹介|知りたい)|(?:探し|一覧|紹介).*(施設|学校|窓口)/.test(q);
+const wantsResources=/相談できる(場所|ところ|所)|相談.*(場所|窓口|相談先)|近くの(相談|学校|施設)|地域(の|から|別).*(相談|施設|窓口|学校)|(?:施設|学校|高校|窓口|相談先|フリースクール|通信制高校).*(探し|探して|一覧|紹介|知りたい)|(?:探し|一覧|紹介).*(施設|学校|窓口)/.test(q);
 if(!exactFaq&&regionKey&&(wantsResources||q.replace(/[^\p{L}]/gu,"").length<=4)){showRegion(regionKey);return}
 if(!exactFaq&&wantsResources){regions();return}
 turns++;
 const normalized=x=>String(x||"").toLowerCase().replace(/[！!？?。、，,・\s「」（）()]/g,"");
 const inputText=normalized(q),tokens=q.toLowerCase().split(/[\s、。？！?,!・]+/).filter(x=>x.length>=2);
+const intentRules=[
+[/塾代.*学費|学費.*払え|教育費.*足りない/, "Q009"],
+[/中学.*(欠席|休ん).*(高校|受験)|(欠席|出席日数).*(高校|進学)|高校.*(行ける|入れる)/, "Q004"],
+[/疲れき|親.*(疲れ|限界)|子ども.*(疲れ|限界)/, "Q010"],
+[/寝られない.*(朝|起き)|眠れない.*(朝|起き)|昼夜逆転/, "Q014"],
+[/学校行かなくなっ|学校.*半年.*友達|友達.*いない.*学校/, "Q003"],
+[/自宅.*(タブレット|ICT|出席扱い)/, "Q129"],
+[/フリースクール.*(教育支援センター|適応指導)/, "Q046"],
+[/クラス.*無視|無視され/, "Q002"],
+[/LINE.*悪口|SNS.*悪口/, "Q012"],
+[/高校.*(単位.*(足り|落とし)|留年)|単位.*転校/, "Q008"]
+];
+const hintId=inputText.length>=6 ? intentRules.find(([re])=>re.test(q))?.[1] : null;
 const ranked=faq.map((row,i)=>{
  const question=normalized(row[2]), alternative=normalized(row[5]||"");
  const keywords=String(row[3]||"").split(/[,，、・;\s]+/).map(normalized).filter(x=>x.length>=2);
  let score=0;
  if(inputText===question)score+=250;
+ if(hintId && row[8]===hintId)score+=175;
  if(alternative&&inputText===alternative)score+=160;
  if(inputText.length>=5&&question.includes(inputText))score+=60;
  if(inputText.length>=5&&alternative.includes(inputText))score+=40;
