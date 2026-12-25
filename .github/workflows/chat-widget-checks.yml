@@ -25,6 +25,13 @@ jobs:
         run: node tests/chat-quality.test.cjs
       - name: Test colloquial Japanese Q&A and safety scenarios
         run: node tests/chat-paraphrase.test.cjs
+      - name: Verify safe static site build
+        run: |
+          node --check build.cjs
+          node build.cjs
+      - name: Verify generated site contains only public FAQ search metadata
+        run: |
+          node -e "const fs=require('fs'),vm=require('vm'),p={window:{}};vm.runInNewContext(fs.readFileSync('dist/assets/faq-db-500.js','utf8'),p);if(p.window.KOK_QA_DB.length!==500||!p.window.KOK_QA_DB.every(r=>r[4]===''&&r[6]===''&&r[7]===''))process.exit(1);"
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright
