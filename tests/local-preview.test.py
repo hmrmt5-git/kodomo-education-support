@@ -23,7 +23,11 @@ try:
         with urlopen(prefix+path,timeout=4) as r:
             body=r.read().decode("utf-8")
             assert r.status==200 and needle in body, (path,r.status)
-    print("PASS local preview serves 6 expected real-site/demo assets")
+    with urlopen(prefix+"/kodomo-education-support/",timeout=4) as r:
+        html=r.read().decode("utf-8")
+        assert "window.KOK_ENABLE_LOCAL_PILOT=true;" in html
+        assert '<script src="/review/qa-pilot-500.js"></script>' in html
+    print("PASS local preview serves original site with 500 operator-pilot answers only on loopback")
 finally:
     server.shutdown()
     server.server_close()
