@@ -60,7 +60,7 @@ const list=panel.querySelector(".messages"),input=panel.querySelector("input");l
 function msg(x,kind){const d=document.createElement("div");d.className="bubble"+(kind?" "+kind:"");d.innerHTML=x;list.appendChild(d);list.scrollTop=list.scrollHeight}
 function opts(items){return '<div class="choices">'+items.map(a=>'<button type="button" data-query="'+escape(a[1])+'">'+escape(a[0])+'</button>').join("")+'</div>'}
 function refs(items){return '<div class="refs">'+items.map(a=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(a[2])+'">'+escape(a[0])+'：'+escape(a[1])+'</a>').join("")+'</div>'}
-function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p><strong>ここからナビ試験版：'+faq.length+'件のQ&Aを検索できます。</strong></p>'+(!qa500Loaded?'<p><strong>注意：</strong>500件データがまだ設置されていないため、以前の少数サンプルで動作しています。公開前にデータファイルの追加が必要です。</p>':'<p>Q&Aの文章は提供された原文です。内容・相談先は専門家による確認前の試験データであり、個人に応じた診断や助言ではありません。</p>')+'<p>こんにちは。学校生活・進路・家庭のことなど、気になることを選ぶか、短い言葉で入力してください。</p><p>登録済みのQ&Aを探す試験版です。診断や個別相談はできません。氏名・連絡先・住所などは入力しないでください。</p>'+opts([["不登校・行き渋り","不登校"],["通信制高校・進路","通信制高校"],["学費・公的支援","学費"],["発達の特性","発達特性"],["保護者の疲れ","親 疲れた"],["緊急SOS","緊急相談"]]))}
+function welcome(){turns=0;regionShown=false;list.innerHTML="";msg('<p><strong>ここからナビ試験版：'+faq.length+'件のQ&Aを検索できます。</strong></p>'+(!qa500Loaded?'<p><strong>注意：</strong>500件データがまだ設置されていないため、以前の少数サンプルで動作しています。公開前にデータファイルの追加が必要です。</p>':'<p>登録Q&Aは検索用の試験データです。承認されていない原稿は回答として表示しません。個人に応じた診断や助言ではありません。</p>')+'<p>こんにちは。学校生活・進路・家庭のことなど、気になることを選ぶか、短い言葉で入力してください。</p><p>登録済みのQ&Aを探す試験版です。診断や個別相談はできません。氏名・連絡先・住所などは入力しないでください。</p>'+opts([["不登校・行き渋り","不登校"],["通信制高校・進路","通信制高校"],["学費・公的支援","学費"],["発達の特性","発達特性"],["保護者の疲れ","親 疲れた"],["緊急SOS","緊急相談"]]))}
 function regions(){regionShown=true;msg('<p><strong>地域の相談先・学校</strong></p><p>地域を選んでください。学校名の掲載順はおすすめ順位ではありません。</p><div class="choices">'+Object.keys(area).map(k=>'<button data-region="'+k+'">'+escape(area[k][0])+'</button>').join("")+'</div>')}
 function showRegion(key){const r=area[key]||area.other;msg('<p><strong>'+escape(r[0])+'の相談先・学校</strong></p><p>掲載内容は選択肢の例です。対象・費用・受付状況は公式サイトでご確認ください。</p><p><strong>相談機関・支援施設</strong></p>'+refs(r[1].concat(common))+'<p><strong>学校</strong></p>'+(r[2].length?refs(r[2]):'<p>自治体の学校一覧をご参照ください。</p>')+'<p><a href="'+BASE+'support/">サイト内の相談・支援機関検索</a></p>')}
 function urgent(){msg('<p><strong>安全を最優先にしてください。</strong></p><p>差し迫った危険がある場合は、近くの安全な場所へ移り、警察110・救急119に連絡してください。身近な信頼できる大人にも伝えてください。</p>'+refs([["緊急","警察110","tel:110"],["緊急","救急119","tel:119"],["児童相談所","虐待対応189","tel:189"],["学校の悩み","24時間子供SOS 0120-0-78310","tel:0120078310"],["警察への相談","警察相談専用電話 #9110","tel:%239110"],["心や生活の相談","よりそいホットライン 0120-279-338","tel:0120279338"]]),"danger")}
@@ -97,14 +97,12 @@ if(!ranked.length){
  msg('<p>似たテーマのQ&Aが複数あります。ご相談に近い質問を選んでください。質問の内容が違うときは、言葉を追加して検索できます。</p>'+makeChoices(ranked.slice(0,5))+'<p><a href="'+BASE+'consult/">人に相談する</a></p>');
 }else{
  const a=faq[ranked[0].i];
- const pendingReviewIds=new Set(["Q002","Q005","Q006","Q007","Q011","Q012","Q014","Q018","Q019","Q022","Q026","Q028","Q030","Q043","Q045","Q046","Q048","Q050","Q051","Q055","Q056","Q059","Q060","Q061","Q065","Q067","Q081","Q103","Q104","Q105","Q117","Q121","Q129","Q138","Q165","Q178","Q181","Q189","Q195","Q196","Q198","Q201","Q205","Q209","Q223","Q240","Q243","Q245","Q250","Q253","Q254","Q255","Q291","Q326","Q328","Q329","Q358","Q364","Q377","Q388","Q393","Q400","Q401","Q448","Q451","Q458","Q465","Q495","Q500"]);
- const responseText=String(a[4]||'');
- const unverifiedServiceClaims=/(私たち|わたしたち|当センター|相談員|無料相談|無料面談|必ず守|秘密は|お待ちしています|予約できます)/.test(responseText);
- const unsafePromises=qa500Loaded&&(pendingReviewIds.has(a[8])||unverifiedServiceClaims);
- if(unsafePromises){
-  msg('<p><small>参照Q&A：'+escape(a[8]||'')+'</small></p><p><strong>このQ&Aの回答原稿は専門家による確認中です。</strong></p><p>回答原稿には、実際の相談体制・守秘・利用条件などの確認が必要な表現が含まれる可能性があります。確認が終わるまで原文を表示せず、公式の相談案内をご紹介します。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>');
+ const approval=window.KOK_QA_APPROVED?.[a[8]];
+ const ready=approval&&approval.approved===true&&typeof approval.text==='string'&&approval.text.trim().length>=20&&typeof approval.reviewer==='string'&&approval.reviewer.trim()&&/^\\d{4}-\\d{2}-\\d{2}$/.test(approval.reviewedAt||'');
+ if(!ready){
+  msg('<p><small>参照Q&A：'+escape(a[8]||'')+'</small></p><p><strong>'+escape(a[1])+'：回答は専門家の承認待ちです。</strong></p><p>近いテーマが見つかりましたが、原稿は未確認のため回答本文を表示しません。今の状況が切迫している場合は、ためらわず人に相談してください。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a> ／ <a href="'+BASE+'concerns/">困りごとを探す</a></p>');
  }else{
-  msg('<p><small>参照Q&A：'+escape(a[8]||'')+'</small></p><p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p><p><small>※提供された定型原稿で、専門家の校閲前です。原案に記載された相談予約・料金・対応条件は未確認のため表示していません。正確な条件は公式案内をご確認ください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
+  msg('<p><small>参照Q&A：'+escape(a[8]||'')+'／確認日：'+escape(approval.reviewedAt)+'</small></p><p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(approval.text)+'</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>'+(ranked.length>1?'<p>関連する質問：</p>'+makeChoices(ranked.slice(1,4)):''));
  }
 }
 if(turns===2&&!regionShown)regions();
