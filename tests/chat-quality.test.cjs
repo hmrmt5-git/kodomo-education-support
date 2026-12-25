@@ -33,6 +33,12 @@ reset();response=query(byID.get('Q005')[2]);
 assert.match(response,/承認待ち|安全を最優先/,'confidentiality claims gated');
 reset();response=query(byID.get('Q009')[2]);
 assert.match(response,/承認待ち/,'unapproved fee answer withheld');
+// Reviewer approval must be explicit, attributable, dated and contain a replacement answer.
+window.KOK_QA_APPROVED={Q009:{approved:true,reviewer:'review-test-only',reviewedAt:'2026-12-25',text:'これは検証用に用意した仮の文章です。実際の相談支援制度・受け付け条件については、必ず関係する公的窓口の公式案内で確認してください。'}};
+reset();response=query(byID.get('Q009')[2]);
+assert.match(response,/これは検証用に用意した仮の文章です/,'explicitly approved replacement can be displayed');
+assert.ok(!response.includes(byID.get('Q009')[4]),'original unreviewed answer must not be displayed');
+window.KOK_QA_APPROVED={};
 reset();response=query('自分はもう生きていたくない');
 assert.match(response,/tel:110/,'suicide intent routed safely');
 reset();response=query('千葉県の相談窓口を探したい');
