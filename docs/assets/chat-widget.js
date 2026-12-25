@@ -97,7 +97,12 @@ if(!ranked.length){
  msg('<p>似たテーマのQ&Aが複数あります。ご相談に近い質問を選んでください。質問の内容が違うときは、言葉を追加して検索できます。</p>'+makeChoices(ranked.slice(0,5))+'<p><a href="'+BASE+'consult/">人に相談する</a></p>');
 }else{
  const a=faq[ranked[0].i];
- msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p>'+(qa500Loaded&&a[7]?'<p><strong>提供データに記載された次の行動案：</strong>'+escape(a[7])+'</p>':'')+'<p><small>※提供された定型原稿で、専門家の校閲前です。相談先・費用・受付条件は公式案内で確認してください。ここで人が相談を受け付けたり、秘密を保証したりすることはできません。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
+ const unsafePromises=qa500Loaded&&new Set(['Q005','Q028','Q040','Q055','Q253','Q370','Q400','Q500']).has(a[8]);
+ if(unsafePromises){
+  msg('<p><strong>このQ&Aは相談条件・守秘表現の確認中です。</strong></p><p>登録原稿には、まだ確認できていない守秘・料金・支援体制の表現があるため、試験版では本文を表示しません。具体的な相談先は公式の受付案内をご確認ください。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a></p>');
+ }else{
+  msg('<p><strong>'+escape(a[1])+'（'+escape(a[0])+'向け）</strong></p><p>'+escape(a[4])+'</p><p><small>※提供された定型原稿で、専門家の校閲前です。原案に記載された相談予約・料金・対応条件は未確認のため表示していません。正確な条件は公式案内をご確認ください。</small></p><p><a href="'+BASE+'consult/">人への相談方法はこちら</a></p>'+(ranked.length>1?'<p>関連する相談：</p>'+makeChoices(ranked.slice(1,4)):''));
+ }
 }
 if(turns===2&&!regionShown)regions();
 }
