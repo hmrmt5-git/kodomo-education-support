@@ -112,7 +112,7 @@ if(!ranked.length){
 }else{
  const a=faq[ranked[0].i];
  const approval=window.KOK_QA_APPROVED?.[a[8]];
- const ready=approval&&approval.approved===true&&typeof approval.text==='string'&&approval.text.trim().length>=20&&typeof approval.reviewer==='string'&&approval.reviewer.trim()&&/^\\d{4}-\\d{2}-\\d{2}$/.test(approval.reviewedAt||'');
+ const ready=approval&&approval.approved===true&&typeof approval.text==='string'&&approval.text.trim().length>=20&&typeof approval.reviewer==='string'&&approval.reviewer.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(approval.reviewedAt||'');
  if(!ready){
   msg('<p><small>参照Q&A：'+escape(a[8]||'')+'</small></p><p><strong>'+escape(a[1])+'：回答は専門家の承認待ちです。</strong></p><p>近いテーマが見つかりましたが、原稿は未確認のため回答本文を表示しません。今の状況が切迫している場合は、ためらわず人に相談してください。</p><p><a href="'+BASE+'consult/">人への相談方法を見る</a> ／ <a href="'+BASE+'concerns/">困りごとを探す</a></p>');
  }else{
