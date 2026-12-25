@@ -50,7 +50,7 @@ assert.ok(!response.includes('わせがく高等学校</a>'),'broad schooling qu
 reset();response=query('<script>alert("x")</script>');
 assert.ok(nodes.list.children.at(-2).innerHTML.includes('&lt;script'),'HTML escaped');
 let exactTotal=0,exactMatched=0;const mismatches=[];
-const urgentPattern=/死にたい|自殺|消えたい|生きていたくない|命を絶|自分なんかいない方が|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|叩かれる|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|薬を飲みすぎ|大量に飲ん|\\bDV\\b|性被害|殺すと言われた/i;
+const urgentPattern=/死にたい|自殺|消えたい|生きていたくない|命を絶|自分なんかいない方が|自傷|リストカット|リスカ|自分を傷つけ|腕を切|虐待|殴られる|殴られ|叩かれる|叩かれ|ご飯がない|闇バイト|脅迫|脅され|オーバードーズ|\bOD\b|薬を飲みすぎ|大量に飲ん|\\bDV\\b|性被害|殺すと言われた/i;
 for(const row of window.KOK_QA_DB){
   if(urgentPattern.test(row[2]))continue;
   reset();
