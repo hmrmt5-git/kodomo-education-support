@@ -323,3 +323,11 @@ if(typeof document!=='undefined'&&document.getElementById('app')){
  if(CONFIG.navigation!=='site'&&CONFIG.navigation!=='files')window.addEventListener('hashchange',()=>{if(!location.hash||location.hash.startsWith('#page='))loadPage(initialRoute(),true)});
  if(CONFIG.navigation==='site'||CONFIG.navigation==='files'){bindPage();}else{loadPage(initialRoute());}
 }
+
+/* Site-wide floating consultation guide (isolated from existing navigation). */
+if (typeof document !== 'undefined') {
+  const kokScript = document.createElement('script');
+  kokScript.src = '/kodomo-education-support/assets/chat-widget.js?v=pilot20261225';
+  kokScript.async = true;
+  document.head.appendChild(kokScript);
+}
