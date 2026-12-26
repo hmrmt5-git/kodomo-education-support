@@ -115,6 +115,20 @@ async function support(page){
      assert.equal(await b.page.evaluate(()=>window.KOK_QA_DB.length),500);
      assert.ok(await b.page.evaluate(()=>window.KOK_QA_DB.every(r=>!r[4]&&!r[6]&&!r[7])));
      assert.ok(await b.page.evaluate(()=>!window.KOK_QA_PILOT));
+     assert.equal(await b.page.evaluate(()=>Object.keys(window.KOK_QA_TRIAL_ORIGINALS||{}).length),500);
+     for(const qaId of ['Q001','Q040','Q500']){
+       await b.page.locator('#kokokara-public-pilot .field').fill(qaId);
+       await b.page.locator('#kokokara-public-pilot .send').click();
+       await b.page.getByText('参照Q&A：'+qaId,{exact:false}).waitFor();
+       const expected=await b.page.evaluate(id=>window.KOK_QA_TRIAL_ORIGINALS[id],qaId);
+       const answers=await b.page.locator('#kokokara-public-pilot .trial-original').allInnerTexts();
+       assert.ok(answers.includes(expected),'original draft displayed without rewriting: '+qaId);
+     }
+     assert.ok(await b.page.getByText('試験版の回答原稿です（専門家未確認）。',{exact:false}).count()>=3);
+     await b.page.locator('#kokokara-public-pilot .field').fill('学費');
+     await b.page.locator('#kokokara-public-pilot .send').click();
+     assert.ok(await b.page.getByText('似た質問が複数あります。',{exact:false}).count()>0||await b.page.locator('#kokokara-public-pilot .trial-original').count()>3);
+
      await b.page.locator('#kokokara-public-pilot .field').fill('高校でいじめを受けています');
      await b.page.locator('#kokokara-public-pilot .send').click();
      await b.page.getByText('友人関係・いじめ',{exact:true}).waitFor();
