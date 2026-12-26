@@ -1,4 +1,4 @@
-name: Safe public chatbot pilot
+name: Public chatbot pilot - 500 original drafts
 on:
   pull_request:
     branches: [release-v10.6]
@@ -16,11 +16,12 @@ jobs:
       - name: Check script syntax
         run: |
           node --check docs/assets/kokokara-public-pilot.js
+          node --check docs/assets/faq-answers-trial.js
           node --check docs/assets/app.js
           node --check src/app.js
           node --check build.cjs
           node --check tests/public-pilot-site.test.cjs
-      - name: Verify question-only index and neutral release
+      - name: Verify all 500 original answers and safe question index
         run: |
           node - <<'NODE'
           const fs=require('fs'),vm=require('vm'),assert=require('assert');
@@ -29,18 +30,27 @@ jobs:
           assert.equal(scope.window.KOK_QA_DB.length,500);
           assert.equal(new Set(scope.window.KOK_QA_DB.map(r=>r[8])).size,500);
           assert(scope.window.KOK_QA_DB.every(r=>r.length===9&&r[4]===''&&r[6]===''&&r[7]===''));
+          const ans={window:{}};
+          const answerJs=fs.readFileSync('docs/assets/faq-answers-trial.js','utf8');
+          vm.runInNewContext(answerJs,ans);
+          const drafts=ans.window.KOK_QA_TRIAL_ORIGINALS;
+          assert.equal(Object.keys(drafts).length,500);
+          for(const row of scope.window.KOK_QA_DB){assert(typeof drafts[row[8]]==='string'&&drafts[row[8]].length>30,'Missing draft: '+row[8]);}
+          assert.equal(fs.readFileSync('src/faq-answers-trial.js','utf8'),answerJs);
+          assert.equal(fs.readFileSync('dist/assets/faq-answers-trial.js','utf8'),answerJs);
           const widget=fs.readFileSync('docs/assets/kokokara-public-pilot.js','utf8');
           assert(!widget.includes('window.KOK_QA_PILOT'));
           assert(!widget.includes('わせがく'));
           assert(!widget.includes('fetch(')&&!widget.includes('localStorage')&&!widget.includes('sendBeacon'));
           assert.equal(fs.readFileSync('src/kokokara-public-pilot.js','utf8'),widget);
           assert.equal(fs.readFileSync('dist/assets/kokokara-public-pilot.js','utf8'),widget);
-          console.log('PASS: 500 question titles, no unreviewed answers, no sponsor referrals, no transmission');
+          console.log('PASS: 500 distinct original drafts, isolated question index, no sponsor referrals or transmission');
           NODE
       - name: Check reproducible build
         run: |
           node build.cjs
           node --check dist/assets/kokokara-public-pilot.js
+          node --check dist/assets/faq-answers-trial.js
       - name: Install browser dependencies
         run: |
           npm install --no-save playwright

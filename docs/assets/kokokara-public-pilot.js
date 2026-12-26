@@ -7,6 +7,9 @@ window.__kokokaraPublicPilot=true;
 const BASE="/kodomo-education-support/";
 // The public pilot never sends or stores input. All paths stay on the existing site.
 const qs=Array.isArray(window.KOK_QA_DB)?window.KOK_QA_DB:[];
+const drafts=window.KOK_QA_TRIAL_ORIGINALS||{};
+const byId=new Map(qs.map(r=>[r[8],r]));
+const allDraftsAvailable=qs.length===500&&qs.every(r=>typeof drafts[r[8]]==="string"&&drafts[r[8]].trim());
 const style=String.raw`
 :host{all:initial;font:15px/1.65 "BIZ UDPGothic","Noto Sans JP",Meiryo,sans-serif;color:#222b28}
 *,*::before,*::after{box-sizing:border-box}
@@ -41,6 +44,9 @@ form{display:flex;gap:7px;padding:9px;background:white;border-top:1px solid #d7e
 .tools .human{background:#fff8e8;border-color:#cda94a;color:#654c11}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .tag{font-size:11px;color:#22583c}
+.trial-warning{font-size:12px;color:#7b301c;background:#fff0e7;padding:10px;border-left:4px solid #c67437;border-radius:6px;margin:10px 0}
+.trial-original{white-space:pre-wrap;line-height:1.85}
+.bubble small{font-size:11px;line-height:1.6}
 @media(max-width:600px){.panel{inset:0;width:100vw;height:100dvh;border:0;border-radius:0}.launch{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.head{padding-top:max(12px,env(safe-area-inset-top))}form{padding-bottom:max(9px,env(safe-area-inset-bottom))}}
 `;
 const container=document.createElement("div");
@@ -79,7 +85,10 @@ const pathways=[
 function linkSites(list){return links(list.map(r=>[BASE+r[0],r[1]]));}
 function welcome(){
  log.innerHTML="";turns=0;
- add('<p><strong>ここからナビへようこそ。</strong></p><p>困っていることに近い情報や、相談先の探し方をご案内します。500件のQ&Aの質問を検索できますが、回答原稿は専門家の内容確認前のため、この試験版では表示しません。</p><div class="chips">'+[
+ if(!allDraftsAvailable){
+  add('<p class="trial-warning">500件の回答原稿の読み込みを確認できません。現在は参考情報・相談先案内のみ表示されます。</p>');
+ }
+ add('<p><strong>ここからナビへようこそ。</strong></p><p>困っていることに近い情報や、相談先の探し方をご案内します。500件のQ&Aの回答原稿を試験表示します。<strong>原稿は専門家による確認前</strong>で、相談体制・守秘・費用・制度などの記述は保証されません。実際の相談受付は、このチャットでは行っていません。</p><div class="chips">'+[
  ["学校に行きづらい","不登校"],["高校・進路について","進路"],["学費や支援制度","学費"],["友達とのこと","いじめ"],["地域の相談先","地域の相談先を探す"],["今すぐ安全の相談","緊急相談"]
  ].map(x=>'<button type="button" data-question="'+H(x[1])+'">'+H(x[0])+'</button>').join("")+'</div>');
 }
@@ -96,6 +105,21 @@ function human(){
 }
 function region(){
  add('<p><strong>地域の相談先を探す</strong></p><p>住んでいる地域を市町村名まで入力する必要はありません。サイト内の一覧で、相談機関・学びの場・学校を探せます。</p>'+linkSites([["support/","相談・支援機関の一覧を見る"],["ai-guide/","教育支援ナビから探す"]])+'<p>相談窓口の対象や受付状況は公式の案内をご確認ください。</p>');
+}
+function showDraft(row){
+ if(!row)return;
+ const body=drafts[row[8]];
+ if(typeof body!=="string"||!body.trim()){
+  add('<p>この番号の回答原稿は読み込めませんでした。お手数ですがページを再読み込みするか、'+linkSites([["consult/","人への相談方法"]])+'をご確認ください。</p>');
+  return;
+ }
+ const claimWarning=/秘密|守秘|匿名|無料|予約|私たち|わたしたち|当センター|相談員|資格|24時間|法律|必ず|絶対|診断|入学できます|進学できます/.test(body);
+ add('<p class="tag">参照Q&A：'+H(row[8])+'　対象：'+H(row[0])+'</p>'+
+  '<p><strong>'+H(row[2])+'</strong></p>'+
+  '<p class="trial-warning"><strong>試験版の回答原稿です（専門家未確認）。</strong><br>原文の表現を保持していますが、個別の助言や正式な相談受付ではありません。実際の相談窓口、守秘、料金、利用条件等は公式情報で確認してください。</p>'+
+  '<p class="trial-original">'+H(body)+'</p>'+
+  (claimWarning?'<p class="trial-warning">※原稿中の「相談員」「秘密を守る」「無料」などの記述は、サービス提供や守秘・料金の保証ではありません。</p>':'')+
+  linkSites([["consult/","人への相談方法を見る"],["support/","支援機関を探す"]]));
 }
 function searchFaq(q){
  const norm=s=>String(s??"").toLowerCase().replace(/[\s。、・？?!！,，「」（）()]/g,"");
@@ -117,6 +141,8 @@ function searchFaq(q){
 function answer(raw){
  const q=raw.trim().slice(0,250);if(!q)return;
  add(H(q),"user");
+ const directId=q.match(/^Q(00[1-9]|0[1-9][0-9]|[1-4][0-9]{2}|500)$/i);
+ if(directId){showDraft(byId.get(q.toUpperCase()));return;}
  if(q==="緊急相談"||/死にたい|消えたい|消えてしまいたい|自殺|自傷|リストカット|リスカ|腕を切|生きていたくない|生きているのがしんどい|生きるのがつらい|命を絶|飛び降り|殴られ|叩かれ|虐待|殺されそう|性的被害|性被害|脅迫|脅され|闇バイト|オーバードーズ|薬を飲みすぎ|薬を大量|薬を一気に|ODした|(?:^|[^\w])OD(?:$|[^\w])/.test(q)){crisis();return;}
  if(/地域|近く|相談窓口|相談先を探す|千葉|埼玉|茨城|東京/.test(q)&&/探|窓口|相談先|施設|学校|地域/.test(q)){region();return;}
  const found=searchFaq(q);
@@ -129,8 +155,14 @@ function answer(raw){
   add('<p>入力内容に合う定型の案内は見つかりませんでした。状況に近い項目をサイト内で選ぶか、人への相談方法をご確認ください。</p>'+linkSites([["concerns/","困りごとから探す"],["consult/","人に相談する"]]));
  }
  if(found.length){
-  const choices=found.slice(0,3).map(x=>'<button type="button" data-question="'+H(x.r[2])+'">'+H(x.r[2])+'</button>').join("");
-  add('<p class="tag">関連する登録質問（参考）</p><div class="chips">'+choices+'</div><p><small>登録質問から探した参考情報です。回答原稿は表示していません。</small></p>');
+  // Show a unique answer. For ambiguous searches, let visitors choose.
+  const top=found[0];
+  if(found.length===1||top.score>=150&&top.score>found[1].score*1.3){
+   showDraft(top.r);
+  }else{
+   const choices=found.map(x=>'<button type="button" data-qa-id="'+H(x.r[8])+'">'+H(x.r[2])+'</button>').join("");
+   add('<p>似た質問が複数あります。近いものを選ぶと、その回答原稿を表示します。</p><div class="chips">'+choices+'</div>');
+  }
  }
  if(turns===2){add('<p>お住まいの地域に合わせて相談先を探すこともできます。</p>'+linkSites([["support/","相談・支援機関を探す"]]));}
 }
@@ -157,6 +189,7 @@ launch.addEventListener("click",open);
 panel.addEventListener("click",e=>{
  const btn=e.target.closest("button");if(!btn)return;
  if(btn.dataset.question)answer(btn.dataset.question);
+ if(btn.dataset.qaId)showDraft(byId.get(btn.dataset.qaId));
  if(btn.dataset.act==="close")close();
  if(btn.dataset.act==="reset")welcome();
  if(btn.dataset.act==="region")region();

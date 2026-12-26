@@ -19,7 +19,7 @@ for(const id of ids){if(!PHOTOS[id])throw Error('Missing photo assignment: '+id)
 fs.writeFileSync(path.join(root,'page-manifest.json'),JSON.stringify(manifest,null,2));
 fs.writeFileSync(path.join(dist,'404.html'),'<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ページが見つかりません | 子ども教育支援センター</title><link rel="stylesheet" href="/assets/style.css"></head><body><main class="wrap section"><h1>ページが見つかりません</h1><p>URLをご確認いただくか、ホームから必要な情報をお探しください。</p><a class="btn" href="/">ホームへ戻る</a></main></body></html>');
 
-for (const name of ['kokokara-public-pilot.js','faq-index-pilot.js']) {
+for (const name of ['kokokara-public-pilot.js','faq-index-pilot.js','faq-answers-trial.js']) {
   fs.copyFileSync(path.join(root,'src',name),path.join(assets,name));
 }
 console.log('Built '+ids.length+' pages with assigned photos');
