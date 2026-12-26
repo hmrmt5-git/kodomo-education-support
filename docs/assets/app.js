@@ -332,9 +332,17 @@ if (typeof document !== "undefined" && document.body && !window.__kokokaraPublic
   const faqIndexScript = document.createElement("script");
   faqIndexScript.src = "/kodomo-education-support/assets/faq-index-pilot.js?v=publicpilot20261226";
   faqIndexScript.onload = () => {
-    const widgetScript = document.createElement("script");
-    widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=publicpilot20261226q2";
-    document.head.appendChild(widgetScript);
+    // Load the original 500 response drafts before the trial widget.
+    const answersScript = document.createElement("script");
+    answersScript.src = "/kodomo-education-support/assets/faq-answers-trial.js?v=trial500-20261226";
+    const startWidget = () => {
+      const widgetScript = document.createElement("script");
+      widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=trial500-20261226";
+      document.head.appendChild(widgetScript);
+    };
+    answersScript.onload = startWidget;
+    answersScript.onerror = startWidget; // Fail gracefully to navigation-only guidance.
+    document.head.appendChild(answersScript);
   };
   faqIndexScript.onerror = () => {
     console.warn("ここからナビ：公開用質問索引を取得できませんでした。");
