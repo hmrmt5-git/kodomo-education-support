@@ -342,3 +342,21 @@ if(typeof document!=='undefined'&&document.getElementById('app')){
  window.addEventListener('hashchange',()=>{if(!location.hash||location.hash.startsWith('#page='))loadPage(initialRoute(),true)});
  loadPage(initialRoute());
 }
+
+
+/* ここからナビ：外部APIを使用しない一般公開向け試験導入。
+   公開用の質問索引だけを利用し、未校閲の回答原稿は配信しません。 */
+if (typeof document !== "undefined" && document.body && !window.__kokokaraPublicPilotLoader) {
+  window.__kokokaraPublicPilotLoader = true;
+  const faqIndexScript = document.createElement("script");
+  faqIndexScript.src = "/kodomo-education-support/assets/faq-index-pilot.js?v=publicpilot20261226";
+  faqIndexScript.onload = () => {
+    const widgetScript = document.createElement("script");
+    widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=publicpilot20261226";
+    document.head.appendChild(widgetScript);
+  };
+  faqIndexScript.onerror = () => {
+    console.warn("ここからナビ：公開用質問索引を取得できませんでした。");
+  };
+  document.head.appendChild(faqIndexScript);
+}
