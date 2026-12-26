@@ -352,7 +352,7 @@ if (typeof document !== "undefined" && document.body && !window.__kokokaraPublic
   faqIndexScript.src = "/kodomo-education-support/assets/faq-index-pilot.js?v=publicpilot20261226";
   faqIndexScript.onload = () => {
     const widgetScript = document.createElement("script");
-    widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=publicpilot20261226";
+    widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=publicpilot20261226q2";
     document.head.appendChild(widgetScript);
   };
   faqIndexScript.onerror = () => {
