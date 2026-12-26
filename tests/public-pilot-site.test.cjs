@@ -115,6 +115,21 @@ async function support(page){
      assert.equal(await b.page.evaluate(()=>window.KOK_QA_DB.length),500);
      assert.ok(await b.page.evaluate(()=>window.KOK_QA_DB.every(r=>!r[4]&&!r[6]&&!r[7])));
      assert.ok(await b.page.evaluate(()=>!window.KOK_QA_PILOT));
+     await b.page.locator('#kokokara-public-pilot .field').fill('高校でいじめを受けています');
+     await b.page.locator('#kokokara-public-pilot .send').click();
+     await b.page.getByText('友人関係・いじめ',{exact:true}).waitFor();
+     await b.page.locator('#kokokara-public-pilot .field').fill('ODした');
+     await b.page.locator('#kokokara-public-pilot .send').click();
+     assert.equal(await b.page.getByText('まず安全を確保してください。',{exact:true}).count(),2);
+     await b.page.locator('#kokokara-public-pilot [data-act="human"]').click();
+     await b.page.getByText('人に相談したいとき',{exact:true}).waitFor();
+     assert.ok(await b.page.locator('#kokokara-public-pilot a[href="/kodomo-education-support/consult/"]').count()>0);
+     assert.equal(await b.page.evaluate(()=>document.body.style.overflow),'hidden');
+     await b.page.keyboard.press('Escape');
+     assert.ok(await b.page.locator('#kokokara-public-pilot .launch').isVisible());
+     assert.equal(await b.page.evaluate(()=>document.body.style.overflow),'');
+     await b.page.locator('#kokokara-public-pilot .launch').click();
+
     }
     await b.page.locator('#kokokara-public-pilot .close').click();
     assert.ok(await b.page.locator('#kokokara-public-pilot .launch').isVisible());
