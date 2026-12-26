@@ -1,0 +1,56 @@
+name: Safe public chatbot pilot
+on:
+  pull_request:
+    branches: [release-v10.6]
+  workflow_dispatch:
+jobs:
+  verify-pilot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check script syntax
+        run: |
+          node --check docs/assets/kokokara-public-pilot.js
+          node --check docs/assets/app.js
+          node --check src/app.js
+          node --check build.cjs
+          node --check tests/public-pilot-site.test.cjs
+      - name: Verify question-only index and neutral release
+        run: |
+          node - <<'NODE'
+          const fs=require('fs'),vm=require('vm'),assert=require('assert');
+          const publicIndex=fs.readFileSync('docs/assets/faq-index-pilot.js','utf8');
+          const scope={window:{}};vm.runInNewContext(publicIndex,scope);
+          assert.equal(scope.window.KOK_QA_DB.length,500);
+          assert.equal(new Set(scope.window.KOK_QA_DB.map(r=>r[8])).size,500);
+          assert(scope.window.KOK_QA_DB.every(r=>r.length===9&&r[4]===''&&r[6]===''&&r[7]===''));
+          const widget=fs.readFileSync('docs/assets/kokokara-public-pilot.js','utf8');
+          assert(!widget.includes('window.KOK_QA_PILOT'));
+          assert(!widget.includes('わせがく'));
+          assert(!widget.includes('fetch(')&&!widget.includes('localStorage')&&!widget.includes('sendBeacon'));
+          assert.equal(fs.readFileSync('src/kokokara-public-pilot.js','utf8'),widget);
+          assert.equal(fs.readFileSync('dist/assets/kokokara-public-pilot.js','utf8'),widget);
+          console.log('PASS: 500 question titles, no unreviewed answers, no sponsor referrals, no transmission');
+          NODE
+      - name: Check reproducible build
+        run: |
+          node build.cjs
+          node --check dist/assets/kokokara-public-pilot.js
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Compare real pages and test floating pilot
+        run: node tests/public-pilot-site.test.cjs
+      - name: Save PC/mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-pilot-desktop-mobile-screenshots
+          path: test-artifacts/full-site/
+          if-no-files-found: ignore
