@@ -5,6 +5,7 @@
 if(window.__kokokaraPublicPilot)return;
 window.__kokokaraPublicPilot=true;
 const BASE="/kodomo-education-support/";
+// The public pilot never sends or stores input. All paths stay on the existing site.
 const qs=Array.isArray(window.KOK_QA_DB)?window.KOK_QA_DB:[];
 const style=String.raw`
 :host{all:initial;font:15px/1.65 "BIZ UDPGothic","Noto Sans JP",Meiryo,sans-serif;color:#222b28}
@@ -37,6 +38,8 @@ form{display:flex;gap:7px;padding:9px;background:white;border-top:1px solid #d7e
 .field{flex:1;min-width:0;padding:11px;border:1px solid #c2d3cb;border-radius:9px;background:white;color:#202923;font-size:14px}
 .send{border:0;border-radius:9px;background:#2e6b4f;color:white;font-weight:700;padding:9px 14px}
 .notice{font-size:11px;color:#56635e;background:#fff;padding:5px 8px;text-align:center}
+.tools .human{background:#fff8e8;border-color:#cda94a;color:#654c11}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .tag{font-size:11px;color:#22583c}
 @media(max-width:600px){.panel{inset:0;width:100vw;height:100dvh;border:0;border-radius:0}.launch{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.head{padding-top:max(12px,env(safe-area-inset-top))}form{padding-bottom:max(9px,env(safe-area-inset-bottom))}}
 `;
@@ -51,12 +54,12 @@ launch.setAttribute("aria-expanded","false");
 const panel=document.createElement("section");panel.className="panel";
 panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
 panel.setAttribute("aria-label","ここからナビ（試験版）");
-panel.innerHTML='<div class="head"><div><strong>🌱 ここからナビ</strong><small>あなたに合った選択肢を、一緒に探します｜試験版</small></div><button class="close" type="button" data-act="close" aria-label="閉じる">閉じる ×</button></div><div class="tools"><button data-age="すべて" aria-pressed="true">すべて</button><button data-age="小学生" aria-pressed="false">小学生</button><button data-age="中学生" aria-pressed="false">中学生</button><button data-age="高校生" aria-pressed="false">高校生</button><button data-age="保護者" aria-pressed="false">保護者</button><button data-act="region">地域から探す</button><button data-act="reset">最初から</button></div><div class="log" role="log" aria-live="polite" aria-relevant="additions text"></div><form><input class="field" type="text" maxlength="250" aria-label="困りごとを入力" autocomplete="off" placeholder="不登校、進路、学費など"><button type="submit" class="send">送信</button></form><div class="notice">人による相談・診断ではありません。個人情報は入力しないでください。入力内容は送信・保存されません。</div>';
+panel.innerHTML='<div class="head"><div><strong>🌱 ここからナビ</strong><small>あなたに合った選択肢を、一緒に探します｜試験版</small></div><button class="close" type="button" data-act="close" aria-label="閉じる">閉じる ×</button></div><div class="tools"><button data-age="すべて" aria-pressed="true">すべて</button><button data-age="小学生" aria-pressed="false">小学生</button><button data-age="中学生" aria-pressed="false">中学生</button><button data-age="高校生" aria-pressed="false">高校生</button><button data-age="保護者" aria-pressed="false">保護者</button><button data-act="region">地域から探す</button><button class="human" data-act="human">人に相談する</button><button data-act="reset">最初から</button></div><div class="log" role="log" aria-live="polite" aria-relevant="additions text"></div><form><input class="field" type="text" maxlength="250" aria-label="困りごとを入力" autocomplete="off" placeholder="不登校、進路、学費など"><button type="submit" class="send">送信</button></form><div class="notice">人による相談・診断ではありません。個人情報は入力しないでください。入力内容は送信・保存されません。</div>';
 shadow.append(launch,panel);document.body.appendChild(container);
 const log=panel.querySelector(".log"),input=panel.querySelector("input");
-let audience="すべて",turns=0;
+let audience="すべて",turns=0,oldBodyOverflow=null,previousFocus=null;
 const H=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const site=(slug,label)=>'<a href="'+BASE+slug+'/">'+H(label)+'</a>';
+
 function add(html,kind=""){
  const d=document.createElement("div");
  d.className="bubble"+(kind?" "+kind:"");
@@ -88,6 +91,9 @@ function crisis(){
  ["https://www.cfa.go.jp/policies/jidougyakutai/gyakutai-taiou-dial/","こども家庭庁の虐待相談案内"]
  ]),"warning");
 }
+function human(){
+ add('<p><strong>人に相談したいとき</strong></p><p>チャットではなく、人に話したいときはこちらから相談方法を確認できます。緊急の危険がある場合は「今すぐ安全の相談」を選んでください。</p>'+linkSites([["consult/","人への相談方法を確認"],["support/","相談・支援機関を探す"]]));
+}
 function region(){
  add('<p><strong>地域の相談先を探す</strong></p><p>住んでいる地域を市町村名まで入力する必要はありません。サイト内の一覧で、相談機関・学びの場・学校を探せます。</p>'+linkSites([["support/","相談・支援機関の一覧を見る"],["ai-guide/","教育支援ナビから探す"]])+'<p>相談窓口の対象や受付状況は公式の案内をご確認ください。</p>');
 }
@@ -111,10 +117,11 @@ function searchFaq(q){
 function answer(raw){
  const q=raw.trim().slice(0,250);if(!q)return;
  add(H(q),"user");
- if(q==="緊急相談"||/死にたい|消えたい|自殺|自傷|リストカット|リスカ|腕を切|生きていたくない|殴られ|叩かれ|虐待|性的被害|性被害|脅迫|脅され|闇バイト|オーバードーズ|薬を飲みすぎ|薬を大量|(?:^|[^\w])OD(?:$|[^\w])/.test(q)){crisis();return;}
+ if(q==="緊急相談"||/死にたい|消えたい|消えてしまいたい|自殺|自傷|リストカット|リスカ|腕を切|生きていたくない|生きているのがしんどい|生きるのがつらい|命を絶|飛び降り|殴られ|叩かれ|虐待|殺されそう|性的被害|性被害|脅迫|脅され|闇バイト|オーバードーズ|薬を飲みすぎ|薬を大量|薬を一気に|ODした|(?:^|[^\w])OD(?:$|[^\w])/.test(q)){crisis();return;}
  if(/地域|近く|相談窓口|相談先を探す|千葉|埼玉|茨城|東京/.test(q)&&/探|窓口|相談先|施設|学校|地域/.test(q)){region();return;}
  const found=searchFaq(q);
- const category=pathways.find(p=>p.test.test(q))||pathways.find(p=>found.length&&p.test.test(found[0].r[1]+" "+found[0].r[2]));
+ const preferred=[pathways[3],pathways[2],pathways[4],pathways[5],pathways[1],pathways[0]];
+ const category=preferred.find(p=>p.test.test(q))||preferred.find(p=>found.length&&p.test.test(found[0].r[1]+" "+found[0].r[2]));
  turns++;
  if(category){
   add('<p><strong>'+H(category.label)+'</strong></p><p>'+H(category.text)+'</p>'+linkSites(category.routes));
@@ -127,8 +134,25 @@ function answer(raw){
  }
  if(turns===2){add('<p>お住まいの地域に合わせて相談先を探すこともできます。</p>'+linkSites([["support/","相談・支援機関を探す"]]));}
 }
-function open(){panel.classList.add("open");launch.hidden=true;launch.setAttribute("aria-expanded","true");input.focus();}
-function close(){panel.classList.remove("open");launch.hidden=false;launch.setAttribute("aria-expanded","false");launch.focus();}
+function open(){
+ previousFocus=shadow.activeElement||document.activeElement;
+ oldBodyOverflow=document.body.style.overflow;
+ document.body.style.overflow="hidden";
+ panel.classList.add("open");
+ launch.hidden=true;
+ launch.setAttribute("aria-expanded","true");
+ input.focus();
+}
+function close(){
+ panel.classList.remove("open");
+ launch.hidden=false;
+ launch.setAttribute("aria-expanded","false");
+ document.body.style.overflow=oldBodyOverflow===null?"":oldBodyOverflow;
+ oldBodyOverflow=null;
+ if(previousFocus&&previousFocus!==launch&&typeof previousFocus.focus==="function")previousFocus.focus();
+ else launch.focus();
+ previousFocus=null;
+}
 launch.addEventListener("click",open);
 panel.addEventListener("click",e=>{
  const btn=e.target.closest("button");if(!btn)return;
@@ -136,12 +160,23 @@ panel.addEventListener("click",e=>{
  if(btn.dataset.act==="close")close();
  if(btn.dataset.act==="reset")welcome();
  if(btn.dataset.act==="region")region();
+ if(btn.dataset.act==="human")human();
  if(btn.dataset.age){
   audience=btn.dataset.age;
   panel.querySelectorAll("[data-age]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
  }
 });
 panel.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const q=input.value;input.value="";answer(q)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))close();});
+document.addEventListener("keydown",e=>{
+ if(!panel.classList.contains("open"))return;
+ if(e.key==="Escape"){e.preventDefault();close();return;}
+ if(e.key!=="Tab")return;
+ const focusable=[...panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled])')].filter(x=>!x.hidden&&x.getClientRects().length);
+ if(!focusable.length)return;
+ const first=focusable[0],last=focusable[focusable.length-1];
+ const active=shadow.activeElement;
+ if(e.shiftKey&&(active===first||!panel.contains(active))){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&(active===last||!panel.contains(active))){e.preventDefault();first.focus();}
+});
 welcome();
 })();
