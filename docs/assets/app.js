@@ -337,7 +337,7 @@ if (typeof document !== "undefined" && document.body && !window.__kokokaraPublic
     answersScript.src = "/kodomo-education-support/assets/faq-answers-trial.js?v=emergency21-20261227";
     const startWidget = () => {
       const widgetScript = document.createElement("script");
-      widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=emergency21-20261227";
+      widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=trialnotice-20261227";
       document.head.appendChild(widgetScript);
     };
     answersScript.onload = startWidget;
