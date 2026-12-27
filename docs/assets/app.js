@@ -334,10 +334,10 @@ if (typeof document !== "undefined" && document.body && !window.__kokokaraPublic
   faqIndexScript.onload = () => {
     // Load the original 500 response drafts before the trial widget.
     const answersScript = document.createElement("script");
-    answersScript.src = "/kodomo-education-support/assets/faq-answers-trial.js?v=trial500-20261226";
+    answersScript.src = "/kodomo-education-support/assets/faq-answers-trial.js?v=emergency21-20261227";
     const startWidget = () => {
       const widgetScript = document.createElement("script");
-      widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=trial500-20261226";
+      widgetScript.src = "/kodomo-education-support/assets/kokokara-public-pilot.js?v=emergency21-20261227";
       document.head.appendChild(widgetScript);
     };
     answersScript.onload = startWidget;
